@@ -41,7 +41,7 @@ export function registerMailTools(server: McpServer, client: ZentriaClient): voi
   registerApiTool(server, client, {
     name: "mail-send",
     description:
-      "Send an email (POST /api/public/mail/messages). Sends a real email to the customer from the team's own address (the given account, else the team's default account, else via Zentria): confirm the recipients, subject and text with the user first. Pass an idempotencyKey (for example a UUID) and reuse it when you retry: the same key returns the same message and nothing is sent twice. Give html, text or both. No attachments. Returns the queued message; check its status later with mail-get-message (sent means accepted by the mail server, bounces are not tracked). Scope: mail:write.",
+      "Send an email (POST /api/public/mail/messages). Sends a real email to the customer from the team's own address (the given account, else the team's default account, else via Zentria): confirm the recipients, subject and text with the user first. Pass an idempotencyKey (for example a UUID) and reuse it when you retry: the same key returns the same message and nothing is sent twice. Give html, text or both. Attachments: at most 10 files and 10 MB together, as base64; programs and scripts (.exe, .js and the like) are refused and then nothing is sent. Returns the queued message; check its status later with mail-get-message (sent means accepted by the mail server, bounces are not tracked). Scope: mail:write.",
     method: "POST",
     path: "/api/public/mail/messages",
     input: {
@@ -69,6 +69,17 @@ export function registerMailTools(server: McpServer, client: ZentriaClient): voi
         .record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.null()]))
         .optional()
         .describe("Your own key/value data stored with the message (at most 20 scalar values), for example {dealId: 12}."),
+      attachments: z
+        .array(
+          z.object({
+            filename: z.string().min(1).max(200).describe("File name the recipient sees, for example offerte.pdf."),
+            contentBase64: z.string().min(1).describe("File content, base64 encoded (a data: URI also works)."),
+            contentType: z.string().max(127).optional().describe("MIME type, for example application/pdf. Detected when left out."),
+          }),
+        )
+        .max(10)
+        .optional()
+        .describe("Files to attach: at most 10, together at most 10 MB after decoding."),
     },
     headers: { idempotencyKey: "Idempotency-Key" },
     readOnly: false,
@@ -77,7 +88,7 @@ export function registerMailTools(server: McpServer, client: ZentriaClient): voi
   registerApiTool(server, client, {
     name: "mail-get-message",
     description:
-      "Get one sent mail with its status (queued, sent, failed), recipients, account or via Zentria, attempts, error and times (GET /api/public/mail/messages/{id}). Bodies (html, text) are included for mails of the last 90 days, as sent; tokens in portal invitation and password reset links are replaced by [verwijderd]. Sent means accepted by the mail server; bounces are not tracked. Scope: mail:read.",
+      "Get one sent mail with its status (queued, sent, failed), recipients, account or via Zentria, attempts, error and times (GET /api/public/mail/messages/{id}). Bodies (html, text) are included for mails of the last 90 days, as sent; attachments are listed by filename, size and contentType, without content; tokens in portal invitation and password reset links are replaced by [verwijderd]. Sent means accepted by the mail server; bounces are not tracked. Scope: mail:read.",
     path: "/api/public/mail/messages/{id}",
     input: { id: z.number().int().positive().describe("Mail message id.") },
   });
