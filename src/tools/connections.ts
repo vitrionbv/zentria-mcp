@@ -46,6 +46,16 @@ const mailboxFields = {
     .optional()
     .describe("What this customer does and which mail is not spam for them, for the spam filter (for example a therapist whose professional newsletters are not spam). Empty or null means the filter assumes a small trade business."),
   isLive: z.boolean().optional().describe("Whether the mailbox is polled. Default true for a new mailbox."),
+  smtpHost: z
+    .string()
+    .max(255)
+    .nullable()
+    .optional()
+    .describe("SMTP server to send review requests from this mailbox, for example smtp.example.com. Empty: the mailbox cannot send."),
+  smtpPort: z.number().int().min(1).max(65535).nullable().optional().describe("SMTP port. Default 465."),
+  smtpEncryption: z.enum(["ssl", "tls", "none"]).nullable().optional().describe("ssl (465), tls for STARTTLS (587) or none. Default ssl."),
+  smtpUsername: z.string().max(255).nullable().optional().describe("SMTP username. Empty: the IMAP username."),
+  smtpPassword: z.string().max(255).nullable().optional().describe("SMTP password, write-only. Empty keeps the stored one; with none stored the IMAP password is used."),
 };
 
 const secretNote = "The password is write-only and never returned.";
@@ -163,6 +173,11 @@ export function registerConnectionTools(server: McpServer, client: ZentriaClient
       movePlatformMail: mailboxFields.movePlatformMail,
       spamFilterContext: mailboxFields.spamFilterContext,
       isLive: mailboxFields.isLive,
+      smtpHost: mailboxFields.smtpHost,
+      smtpPort: mailboxFields.smtpPort,
+      smtpEncryption: mailboxFields.smtpEncryption,
+      smtpUsername: mailboxFields.smtpUsername,
+      smtpPassword: mailboxFields.smtpPassword,
       password: z.string().max(255).optional(),
     },
   });
