@@ -124,7 +124,7 @@ location = /mcp {
 
 ## Tool groups
 
-358 tools. They cover what you can do in the Zentria app, limited by the rights of the member behind the key and by the scopes of the key. In the hosted connector (HTTP mode) only the tools that fit the scopes of the token are listed, so a read-only connection sees about 135 tools.
+366 tools. They cover what you can do in the Zentria app, limited by the rights of the member behind the key and by the scopes of the key. In the hosted connector (HTTP mode) only the tools that fit the scopes of the token are listed, so a read-only connection sees about 135 tools.
 
 | Group | Examples |
 |-------|----------|
@@ -133,6 +133,7 @@ location = /mcp {
 | **Sales** | `list-deals`, `create-deal`, `move-deal-stage`, `delete-deal`, `list-people`, `list-notes`, `create-deal-note`, `list-activities`, `complete-activity`, `list-pipelines`, `create-pipeline`, `create-pipeline-stage`, `list-forms`, `publish-form`, `get-sales-settings` (scopes `sales:read`, `sales:write`, `sales:delete`, `sales-admin:write`) |
 | **Customers** | `list-customers`, `create-customer`, `update-customer`, `delete-customer`, `archive-customer`, `restore-customer`, `list-customer-labels`, `merge-customers`, `invite-customer-portal-user`, `get-customer-mollie`, `create-customer-mandate-checkout` |
 | **Reviews** | `get-review-settings`, `update-review-settings`, `list-review-candidates`, `answer-review-request` (helped sends the review request to the end customer), `list-review-requests`, `get-review-request` (scopes `reviews:read`, `reviews:write`) |
+| **Referrals** | `get-referral-settings`, `update-referral-settings`, `list-referrals`, `get-referral`, `create-referral`, `link-referral-customer`, `approve-referral` (the reward goes as a discount on the next invoice of the referring customer), `reject-referral` (scopes `referrals:read`, `referrals:write`) |
 | **Campaigns and connections** | `list-campaigns`, `create-campaign`, `split-campaign`, `set-campaign-lead-value-categories`, `create-elementor-connection`, `create-mailbox-connection` (with SMTP settings to send review requests), `set-campaign-voys`, `set-campaign-phone-lines`, `list-crm-voys-connections`, `list-crm-tentelecom-connections` (passwords and API keys are write-only) |
 | **Invoices** | `list-invoices`, `get-invoice`, `get-invoice-pdf-link` (a 15-minute download link for the official Mollie PDF), `mark-invoice-ready`, `cancel-invoice`, `mark-invoice-paid`, `collect-invoice`, `pause-invoice-reminders` (scopes `invoices:read`, `invoices:write`) |
 | **CRM leads** | `list-crm-leads` (filters on review status, date, customer, campaign, source, lead value category, invoiced and extra check), `get-crm-lead` (lead value in cents with category label, billing period, invoice and AI summary), `approve-crm-lead`, `reject-crm-lead`, `set-crm-lead-value`, `confirm-crm-lead-rejection`, `delete-crm-lead`, `get-crm-workbench`, `list-crm-callbacks` |

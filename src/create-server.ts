@@ -12,6 +12,7 @@ import { registerDiscoveryTools } from "./tools/discovery.js";
 import { registerInvoiceTools } from "./tools/invoices.js";
 import { registerMailTools } from "./tools/mail.js";
 import { registerMemberTools, registerSettingsTools } from "./tools/members.js";
+import { registerReferralTools } from "./tools/referrals.js";
 import { registerReviewTools } from "./tools/reviews.js";
 import { registerSalesActivityTools } from "./tools/sales-activities.js";
 import { registerSalesAdminTools } from "./tools/sales-admin.js";
@@ -110,6 +111,7 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
   registerConnectionTools(server, client);
   registerCustomerAdminTools(server, client);
   registerReviewTools(server, client);
+  registerReferralTools(server, client);
   registerInvoiceTools(server, client);
   registerMailTools(server, client);
   registerStatusTools(server, client);
