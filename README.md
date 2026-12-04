@@ -124,13 +124,13 @@ location = /mcp {
 
 ## Tool groups
 
-366 tools. They cover what you can do in the Zentria app, limited by the rights of the member behind the key and by the scopes of the key. In the hosted connector (HTTP mode) only the tools that fit the scopes of the token are listed, so a read-only connection sees about 135 tools.
+368 tools. They cover what you can do in the Zentria app, limited by the rights of the member behind the key and by the scopes of the key. In the hosted connector (HTTP mode) only the tools that fit the scopes of the token are listed, so a read-only connection sees about 137 tools.
 
 | Group | Examples |
 |-------|----------|
 | **Discovery** | `get-me`, `list-teams`, `get-team`, `list-tenants`, `get-tenant` |
 | **To-dos** | `list-todos`, `create-todo`, `get-todo`, `update-todo`, `delete-todo` |
-| **Sales** | `list-deals`, `create-deal`, `move-deal-stage`, `delete-deal`, `list-people`, `list-notes`, `create-deal-note`, `list-activities`, `complete-activity`, `list-pipelines`, `create-pipeline`, `create-pipeline-stage`, `list-forms`, `publish-form`, `get-sales-settings` (scopes `sales:read`, `sales:write`, `sales:delete`, `sales-admin:write`) |
+| **Sales** | `list-deals`, `create-deal`, `move-deal-stage`, `delete-deal`, `list-people`, `list-notes`, `create-deal-note`, `list-sales-calls` (calls on the sales line with their summary, read only), `get-sales-call` (with the transcript), `list-activities`, `complete-activity`, `list-pipelines`, `create-pipeline`, `create-pipeline-stage`, `list-forms`, `publish-form`, `get-sales-settings` (scopes `sales:read`, `sales:write`, `sales:delete`, `sales-admin:write`) |
 | **Customers** | `list-customers`, `create-customer`, `update-customer`, `delete-customer`, `archive-customer`, `restore-customer`, `list-customer-labels`, `merge-customers`, `invite-customer-portal-user`, `get-customer-mollie`, `create-customer-mandate-checkout` |
 | **Reviews** | `get-review-settings`, `update-review-settings`, `list-review-candidates`, `answer-review-request` (helped sends the review request to the end customer), `list-review-requests`, `get-review-request` (scopes `reviews:read`, `reviews:write`) |
 | **Referrals** | `get-referral-settings`, `update-referral-settings`, `list-referrals`, `get-referral`, `create-referral`, `link-referral-customer`, `approve-referral` (the reward goes as a discount on the next invoice of the referring customer), `reject-referral` (scopes `referrals:read`, `referrals:write`) |

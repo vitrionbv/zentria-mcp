@@ -27,6 +27,8 @@ const EXPECTED_TOOLS = [
   "get-note",
   "update-note",
   "delete-note",
+  "list-sales-calls",
+  "get-sales-call",
   "list-activities",
   "create-activity",
   "get-activity",
