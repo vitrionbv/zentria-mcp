@@ -38,7 +38,7 @@ export function registerBusinessProfileTools(server: McpServer, client: ZentriaC
     "list-business-profile-locations",
     {
       description:
-        "List Google Business Profile locations (GET /api/public/business-profiles/locations). Each location includes categories (display names), standardProfile (how the Google profile should look according to Zentria: categories, description, services, service area, opening hours and date, address, social, chat and booking links; null until imported) replyProfileId/replySettings, placeId (Google place ID) and reviewUri (link where a customer writes a Google review, for review requests). Use category to analyse locations per category. Scope: business-profiles:read. Only available when Business Profiles is on for the team.",
+        "List Google Business Profile locations (GET /api/public/business-profiles/locations). Each location includes categories (display names), standardProfile (how the Google profile should look according to Zentria: categories, description, services, service area, opening hours and date, address, social, chat and booking links; null until imported) replyProfileId/replySettings, placeId (Google place ID), reviewUri (link where a customer writes a Google review, for review requests), reviewsCount/ratingAvg (reviews Zentria stored from the Business Profile API) and publicReviewsCount/publicRating/publicReviewsCheckedAt (what Google Maps shows the public, from Google Places, refreshed about weekly; null until checked). reviewsCount higher means Google removed reviews that Zentria keeps until its next full refresh (at most 25 days); publicReviewsCount higher means new reviews are not synced yet (within an hour). Use category to analyse locations per category. Scope: business-profiles:read. Only available when Business Profiles is on for the team.",
       annotations: { readOnlyHint: true },
       inputSchema: z.object({
         ...paginationSchema,
@@ -73,7 +73,7 @@ export function registerBusinessProfileTools(server: McpServer, client: ZentriaC
     "get-business-profile-location",
     {
       description:
-        "Fetch a Business Profile location (GET /api/public/business-profiles/locations/{id}), including its categories, standardProfile, placeId and reviewUri (link where a customer writes a Google review). Scope: business-profiles:read.",
+        "Fetch a Business Profile location (GET /api/public/business-profiles/locations/{id}), including its categories, standardProfile, placeId, reviewUri (link where a customer writes a Google review), reviewsCount/ratingAvg (as stored from the Business Profile API) and publicReviewsCount/publicRating/publicReviewsCheckedAt (what Google Maps shows the public). Scope: business-profiles:read.",
       annotations: { readOnlyHint: true },
       inputSchema: z.object({
         id: z.number().int().positive().describe("Location id."),
