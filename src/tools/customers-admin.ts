@@ -121,6 +121,15 @@ export function registerCustomerAdminTools(server: McpServer, client: ZentriaCli
   });
 
   registerApiTool(server, client, {
+    name: "rename-customer-portal-user",
+    description:
+      "Change the name of a portal user (PATCH /api/public/customers/{customerId}/portal-users/{portalUserId}). The email address stays the same. Scope: portal-users:write.",
+    method: "PATCH",
+    path: "/api/public/customers/{customerId}/portal-users/{portalUserId}",
+    input: { customerId, portalUserId, name: z.string().min(1).max(255).describe("The new name.") },
+  });
+
+  registerApiTool(server, client, {
     name: "delete-customer-portal-user",
     description:
       "Delete a portal user (DELETE /api/public/customers/{customerId}/portal-users/{portalUserId}). Scope: portal-users:write.",

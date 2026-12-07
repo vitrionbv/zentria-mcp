@@ -51,7 +51,7 @@ const mailboxFields = {
     .max(255)
     .nullable()
     .optional()
-    .describe("SMTP server to send review requests from this mailbox, for example smtp.example.com. Empty: the mailbox cannot send."),
+    .describe("SMTP server to send review requests from this mailbox, for example smtp.example.com. Empty: the IMAP server is used (port 465, SSL unless smtpPort or smtpEncryption say otherwise)."),
   smtpPort: z.number().int().min(1).max(65535).nullable().optional().describe("SMTP port. Default 465."),
   smtpEncryption: z.enum(["ssl", "tls", "none"]).nullable().optional().describe("ssl (465), tls for STARTTLS (587) or none. Default ssl."),
   smtpUsername: z.string().max(255).nullable().optional().describe("SMTP username. Empty: the IMAP username."),

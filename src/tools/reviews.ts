@@ -47,7 +47,7 @@ export function registerReviewTools(server: McpServer, client: ZentriaClient): v
               .max(11)
               .nullable()
               .optional()
-              .describe("SMS sender name, at most 11 letters, digits or spaces. Null: the campaign name when it fits, else the Twilio number."),
+              .describe("SMS sender name, at most 11 letters, digits or spaces. Null: the first name of the customer's portal user when it fits, else the Twilio number."),
           }),
         )
         .optional(),
