@@ -51,7 +51,19 @@ export function registerSalesActivityTools(server: McpServer, client: ZentriaCli
         title: z.string().min(1).describe("Activity title."),
         dealId: z.number().int().positive().optional(),
         personId: z.number().int().positive().optional(),
-        dueAt: z.string().optional().describe("ISO datetime."),
+        dueAt: z
+          .string()
+          .optional()
+          .describe(
+            "ISO 8601 date and time, for a task at a set time. Without an offset it is read in the team's timezone. For a task without a time use dueDate.",
+          ),
+        dueDate: z
+          .string()
+          .regex(/^\d{4}-\d{2}-\d{2}$/)
+          .optional()
+          .describe(
+            "YYYY-MM-DD for a task with only a date and no time (for example a check). It shows on that day, not as an appointment in the calendar.",
+          ),
         assigneeUserId: z.number().int().positive().optional(),
         body: z.string().optional(),
       }),
@@ -87,7 +99,21 @@ export function registerSalesActivityTools(server: McpServer, client: ZentriaCli
       inputSchema: z.object({
         id: z.number().int().positive().describe("Activity id."),
         title: z.string().optional(),
-        dueAt: z.string().nullable().optional(),
+        dueAt: z
+          .string()
+          .nullable()
+          .optional()
+          .describe(
+            "ISO 8601 date and time. Sets a time and wins over dueDate. null clears the due date.",
+          ),
+        dueDate: z
+          .string()
+          .regex(/^\d{4}-\d{2}-\d{2}$/)
+          .nullable()
+          .optional()
+          .describe(
+            "YYYY-MM-DD: turns the task into a task with only that date, without a time. null removes the date of a task without a time.",
+          ),
         assigneeUserId: z.number().int().positive().nullable().optional(),
         body: z.string().nullable().optional(),
         status: z.enum(["open", "done", "cancelled"]).optional(),

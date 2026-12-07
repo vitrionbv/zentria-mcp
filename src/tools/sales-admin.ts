@@ -14,7 +14,19 @@ const activityFields = {
   type: z.string().min(1).describe("Activity type: call, meeting, task, email, deadline or lunch."),
   title: z.string().min(1).max(255).describe("Activity title."),
   body: z.string().max(10000).optional().describe("Activity description."),
-  dueAt: z.string().optional().describe("ISO 8601 date and time."),
+  dueAt: z
+    .string()
+    .optional()
+    .describe(
+      "ISO 8601 date and time, for a task at a set time. Without an offset it is read in the team's timezone. For a task without a time use dueDate.",
+    ),
+  dueDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional()
+    .describe(
+      "YYYY-MM-DD for a task with only a date and no time (for example a check). It shows on that day, not as an appointment in the calendar.",
+    ),
   assigneeUserId: z.number().int().positive().optional().describe("Team member who owns the activity."),
 };
 
