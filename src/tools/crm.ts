@@ -51,7 +51,7 @@ export function registerCrmTools(server: McpServer, client: ZentriaClient): void
           .boolean()
           .optional()
           .describe(
-            "true for the extra-check queue: rejected by AI or the system, with a lead value category, not yet confirmed. false for all other leads.",
+            "true for the extra-check queue: rejected by AI or the system, not yet confirmed, and with a lead value category, a possible duplicate, or a request that fits no category of the campaign package. false for all other leads.",
           ),
         workbenchQueue: z
           .enum(["ai_rejected", "reclamations"])
