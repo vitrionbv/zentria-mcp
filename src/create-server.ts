@@ -4,6 +4,7 @@ import { registerBusinessProfileTools } from "./tools/business-profiles.js";
 import { registerCampaignTools } from "./tools/campaigns.js";
 import { registerCommuniqateTools } from "./tools/communiqate.js";
 import { registerConnectionTools } from "./tools/connections.js";
+import { registerAiDecisionTools } from "./tools/ai-decisions.js";
 import { registerCrmSettingsTools } from "./tools/crm-settings.js";
 import { registerCrmTools } from "./tools/crm.js";
 import { registerCustomerAdminTools } from "./tools/customers-admin.js";
@@ -108,6 +109,7 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
   registerMemberTools(server, client);
   registerSettingsTools(server, client);
   registerCrmSettingsTools(server, client);
+  registerAiDecisionTools(server, client);
   registerCampaignTools(server, client);
   registerCommuniqateTools(server, client);
   registerConnectionTools(server, client);
