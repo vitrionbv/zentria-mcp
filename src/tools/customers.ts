@@ -44,6 +44,7 @@ export function registerCustomerTools(server: McpServer, client: ZentriaClient):
       inputSchema: z.object({
         name: z.string().min(1),
         email: z.string().email().optional(),
+        invoiceEmail: z.string().email().optional().describe("Invoices and payment reminders go only to this address when set, otherwise to email."),
         phone: z.string().optional(),
         billingLine1: z.string().nullable().optional().describe("Street and house number."),
         billingCity: z.string().nullable().optional(),
@@ -93,6 +94,7 @@ export function registerCustomerTools(server: McpServer, client: ZentriaClient):
         id: z.number().int().positive().describe("Customer id."),
         name: z.string().optional(),
         email: z.string().email().nullable().optional(),
+        invoiceEmail: z.union([z.string().email(), z.literal("")]).nullable().optional().describe("Invoices and payment reminders go only to this address when set, otherwise to email. Send null or an empty string to clear it."),
         phone: z.string().nullable().optional(),
         billingLine1: z.string().nullable().optional().describe("Street and house number."),
         billingCity: z.string().nullable().optional(),
