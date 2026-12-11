@@ -90,6 +90,46 @@ export function registerReviewTools(server: McpServer, client: ZentriaClient): v
     query: ["answer", "status"],
   });
 
+  const overviewFilters = {
+    from: z.string().optional().describe("Answered on or after this date (YYYY-MM-DD) or time (ISO 8601)."),
+    to: z.string().optional().describe("Answered on or before this date (YYYY-MM-DD, the whole day) or time (ISO 8601)."),
+    customerId: z.number().int().positive().optional().describe("Only this customer."),
+    campaignId: z.number().int().positive().optional().describe("Only this campaign."),
+    answer: z.enum(["helped", "still_busy", "not_helped"]).optional(),
+    status: z
+      .enum(["still_busy", "not_helped", "scheduled", "failed", "sent", "opened", "google", "low_score", "complaint"])
+      .optional()
+      .describe("Detailed status, as in the portal."),
+    outcome: z
+      .enum(["still_busy", "not_helped", "not_sent", "no_response", "responded", "review_placed"])
+      .optional()
+      .describe(
+        "not_sent: not sent yet or failed. no_response: sent, nothing done. responded: opened, stars or feedback, no Google review found. review_placed: a Google review is linked.",
+      ),
+  };
+
+  registerApiTool(server, client, {
+    name: "list-all-review-requests",
+    description:
+      "List the review requests of all customers of the team, newest answer first (GET /api/public/review-requests). Per request: customer and campaign, end customer name and lead id, channel (email, sms, both), the time of every step (answeredAt, firstSentAt, reminderSentAt, openedAt, ratedAt, googleClickedAt, googleReviewPlacedAt), score, feedback for low scores, outcome, and the Google review it led to (googleMatch certain or probable, googleReviewId). Dates filter on answeredAt. Paginated. Scope: reviews:read.",
+    path: "/api/public/review-requests",
+    input: {
+      ...overviewFilters,
+      page: z.number().int().positive().optional(),
+      itemsPerPage: z.number().int().min(1).max(100).optional().describe("Default 25, at most 100."),
+    },
+    query: ["from", "to", "customerId", "campaignId", "answer", "status", "outcome", "page", "itemsPerPage"],
+  });
+
+  registerApiTool(server, client, {
+    name: "get-review-request-campaign-totals",
+    description:
+      "Totals of the review requests per campaign of all customers of the team (GET /api/public/review-requests/campaign-totals): answered, sent, reminded, opened, rated, low score, feedback, sent on to Google, placed on Google (certain and probable), average score, and the Google reviews on the listing since the first request (googleReviewsSinceFirstSent) and in as many days before (googleReviewsBeforeFirstSent). Same filters as list-all-review-requests; the Google growth ignores them. Scope: reviews:read.",
+    path: "/api/public/review-requests/campaign-totals",
+    input: overviewFilters,
+    query: ["from", "to", "customerId", "campaignId", "answer", "status", "outcome"],
+  });
+
   registerApiTool(server, client, {
     name: "get-review-request",
     description: "Read one review request with its delivery status per channel and the end customer's reaction (GET /api/public/review-requests/{id}). Scope: reviews:read.",
