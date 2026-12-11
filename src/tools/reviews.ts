@@ -13,7 +13,7 @@ export function registerReviewTools(server: McpServer, client: ZentriaClient): v
   registerApiTool(server, client, {
     name: "get-review-settings",
     description:
-      "Read the review settings of a customer (GET /api/public/customers/{customerId}/review-settings): whether the Reviews tab is on in the portal, email, SMS, the reminder after 3 days, and per campaign the Google review link, the sender mailbox, the SMS sender name and what is still missing before requests can go out. Scope: reviews:read.",
+      "Read the review settings of a customer (GET /api/public/customers/{customerId}/review-settings): whether the Reviews tab is on in the portal, email, SMS, the Saturday reminder, and per campaign the Google review link, the sender mailbox, the SMS sender name and what is still missing before requests can go out. Scope: reviews:read.",
     path: "/api/public/customers/{customerId}/review-settings",
     input: { customerId },
   });
@@ -29,7 +29,7 @@ export function registerReviewTools(server: McpServer, client: ZentriaClient): v
       reviewsEnabled: z.boolean().optional().describe("Shows the Reviews tab in the customer portal."),
       emailEnabled: z.boolean().optional().describe("Send the request by email from the campaign mailbox (needs SMTP settings on the mailbox)."),
       smsEnabled: z.boolean().optional().describe("Send the request by SMS through the team's Twilio number for review SMS."),
-      reminderEnabled: z.boolean().optional().describe("One reminder after 3 days when the end customer gave no score."),
+      reminderEnabled: z.boolean().optional().describe("One reminder on the Saturday at 10:00 after the request (at least 2 days later), only when the end customer did not open the link."),
       lowScoreGoogleLink: z.boolean().optional().describe("Also show a Google link below the complaint form for 1 to 3 stars."),
       campaigns: z
         .array(
@@ -65,7 +65,7 @@ export function registerReviewTools(server: McpServer, client: ZentriaClient): v
   registerApiTool(server, client, {
     name: "answer-review-request",
     description:
-      "Answer for a waiting request, like the customer does in the portal (POST /api/public/customers/{customerId}/review-requests). helped sends the review request to the end customer by email and/or SMS (right away during the day, else at 08:00). still_busy brings the request back after a week. not_helped removes it from the list. Scope: reviews:write.",
+      "Answer for a waiting request, like the customer does in the portal (POST /api/public/customers/{customerId}/review-requests). helped queues the review request to the end customer by email and/or SMS: it goes out at the next fixed moment, Monday to Thursday at 19:15 in the team time zone (sendAfter), with at most one reminder on the Saturday after (10:00, at least 2 days later, only when the link was not opened). Every message has an unsubscribe link; after unsubscribing (unsubscribedAt, status unsubscribed) or opening the link nothing more goes out. still_busy brings the request back after a week. not_helped removes it from the list. Scope: reviews:write.",
     method: "POST",
     path: "/api/public/customers/{customerId}/review-requests",
     input: {
@@ -78,13 +78,13 @@ export function registerReviewTools(server: McpServer, client: ZentriaClient): v
   registerApiTool(server, client, {
     name: "list-review-requests",
     description:
-      "List the answered requests of a customer, newest first, with what the end customer did: opened, score, sent on to Google or a complaint (GET /api/public/customers/{customerId}/review-requests). Scope: reviews:read.",
+      "List the answered requests of a customer, newest first, with what the end customer did: opened, score, sent on to Google, a complaint or unsubscribed (GET /api/public/customers/{customerId}/review-requests). Scope: reviews:read.",
     path: "/api/public/customers/{customerId}/review-requests",
     input: {
       customerId,
       answer: z.enum(["helped", "still_busy", "not_helped"]).optional(),
       status: z
-        .enum(["still_busy", "not_helped", "scheduled", "failed", "sent", "opened", "google", "low_score", "complaint"])
+        .enum(["still_busy", "not_helped", "scheduled", "failed", "sent", "opened", "google", "low_score", "complaint", "unsubscribed"])
         .optional(),
     },
     query: ["answer", "status"],
