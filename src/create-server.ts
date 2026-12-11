@@ -25,6 +25,7 @@ import {
 } from "./tools/sales-forms.js";
 import { registerSalesNoteTools } from "./tools/sales-notes.js";
 import { registerSalesOrganizationTools } from "./tools/sales-organizations.js";
+import { registerSalesQuoteTools } from "./tools/sales-quotes.js";
 import { registerSalesPeopleTools } from "./tools/sales-people.js";
 import { registerSalesPipelineTools } from "./tools/sales-pipelines.js";
 import { registerStatusTools } from "./tools/status.js";
@@ -95,6 +96,7 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
   registerSalesPeopleTools(server, client);
   registerSalesDealTools(server, client);
   registerSalesNoteTools(server, client);
+  registerSalesQuoteTools(server, client);
   registerSalesCallTools(server, client);
   registerSalesActivityTools(server, client);
   registerSalesOrganizationTools(server, client);
