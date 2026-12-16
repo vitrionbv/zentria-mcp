@@ -13,7 +13,7 @@ This server uses the official **public REST API** at `/api/public`. Paths and re
 
 ## Features
 
-- **309 tools** covering nearly everything the Zentria app does: discovery, to-dos, sales, customers, campaigns and connections, invoices, CRM leads, submissions, calls and lead values, Speed to Lead, Google Business Profiles, webhooks, members, team settings and exports. The hosted connector only lists the tools that fit the scopes of the token
+- **399 tools** covering nearly everything the Zentria app does: discovery, to-dos, sales, customers, campaigns and connections, invoices, CRM leads, submissions, calls and lead values, Speed to Lead, Google Business Profiles, webhooks, members, team settings and exports. The hosted connector only lists the tools that fit the scopes of the token
 - Team-bound **Personal Access Token** auth (`Authorization: Bearer`)
 - Automatic rate-limit retry (429 + `Retry-After`)
 - Stdio transport (Cursor, Claude Desktop, Claude Code)
@@ -130,7 +130,7 @@ location = /mcp {
 |-------|----------|
 | **Discovery** | `get-me`, `list-teams`, `get-team`, `list-tenants`, `get-tenant` |
 | **To-dos** | `list-todos`, `create-todo`, `get-todo`, `update-todo`, `delete-todo` |
-| **Sales** | `list-deals`, `create-deal`, `move-deal-stage`, `delete-deal`, `list-people`, `list-notes`, `create-deal-note`, `list-sales-calls` (calls on the sales line with their summary, read only), `get-sales-call` (with the transcript), `list-activities`, `complete-activity`, `list-pipelines`, `create-pipeline`, `create-pipeline-stage`, `list-forms`, `publish-form`, `get-sales-settings` (scopes `sales:read`, `sales:write`, `sales:delete`, `sales-admin:write`) |
+| **Sales** | `list-deals`, `create-deal`, `move-deal-stage`, `delete-deal`, `list-people`, `list-notes`, `create-deal-note`, `list-sales-calls` (calls on the sales line with their summary, read only), `get-sales-call` (with the transcript), `list-activities`, `complete-activity`, `list-pipelines`, `create-pipeline`, `create-pipeline-stage`, `list-forms`, `publish-form`, `get-sales-settings`, `list-quotes`, `get-quote` (status, personal signing link and trail), `create-quote` (with a one-time upload link for the PDF), `create-quote-upload-link`, `update-quote` (title and what the customer sees: recipient, reference, intro, highlights, end date and reminders), `delete-quote`. The seller signs and sends a quote in Zentria (scopes `sales:read`, `sales:write`, `sales:delete`, `sales-admin:write`) |
 | **Customers** | `list-customers`, `create-customer`, `update-customer`, `delete-customer`, `archive-customer`, `restore-customer`, `list-customer-labels`, `merge-customers`, `invite-customer-portal-user`, `rename-customer-portal-user`, `get-customer-mollie`, `create-customer-mandate-checkout` |
 | **Reviews** | `get-review-settings`, `update-review-settings`, `list-review-candidates`, `answer-review-request` (helped sends the review request to the end customer), `list-review-requests`, `list-all-review-requests` (all customers, with every step and the linked Google review), `get-review-request-campaign-totals`, `get-review-request` (scopes `reviews:read`, `reviews:write`) |
 | **Referrals** | `get-referral-settings`, `update-referral-settings`, `list-referrals`, `get-referral`, `create-referral`, `link-referral-customer`, `approve-referral` (the reward goes as a discount on the next invoice of the referring customer), `reject-referral` (scopes `referrals:read`, `referrals:write`) |

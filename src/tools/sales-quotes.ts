@@ -5,6 +5,34 @@ import { encodePathSegment, paginationQuery, paginationSchema, registerJsonTool 
 
 const id = z.number().int().positive().describe("Quote id.");
 
+const STATUS_HELP =
+  "Status: draft (can change), sent (the seller signed and sent it; the customer can sign on signUrl until validUntil), signed or expired. viewedAt, signedAt, signerName and events show what the customer did.";
+
+const DETAILS = {
+  reference: z.string().max(64).nullable().optional().describe("Reference on the mail, for example AE-VBS-2026-01."),
+  intro: z.string().max(1000).nullable().optional().describe("Short intro in the mail. Empty uses the standard text."),
+  highlights: z
+    .array(z.string().max(160))
+    .max(6)
+    .optional()
+    .describe("Bullets in the mail and next to the signing block, for example 'No setup costs'."),
+  recipientName: z.string().max(255).nullable().optional().describe("Customer who signs. Defaults to the deal contact in Zentria."),
+  recipientEmail: z.string().email().max(255).nullable().optional().describe("E-mail address the quote mail goes to."),
+  recipientRole: z.string().max(120).nullable().optional().describe("Role of the customer, for example Owner."),
+  validUntil: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .nullable()
+    .optional()
+    .describe("Last day the customer can sign (Y-m-d). Empty uses the team default (30 days unless set)."),
+  reminderDays: z
+    .array(z.number().int().min(1).max(90))
+    .max(5)
+    .nullable()
+    .optional()
+    .describe("Days after sending on which the customer gets a reminder while not signed, for example [3, 7]. [] for none, null for the team default."),
+};
+
 const UPLOAD_HELP =
   'The answer has a one-time uploadUrl (valid one hour). Upload the PDF with: curl -F "file=@quote.pdf" "<uploadUrl>". If you cannot reach that address, give the link to the user: it opens a page where they pick the PDF.';
 
@@ -14,7 +42,7 @@ export function registerSalesQuoteTools(server: McpServer, client: ZentriaClient
     "list-quotes",
     {
       description:
-        "List quotes on sales deals (GET /api/public/sales/quotes). Optional dealId and status filter. Scope: sales:read.",
+        `List quotes on sales deals (GET /api/public/sales/quotes). Optional dealId and status filter. ${STATUS_HELP} Scope: sales:read.`,
       annotations: { readOnlyHint: true },
       inputSchema: z.object({
         ...paginationSchema,
@@ -40,7 +68,7 @@ export function registerSalesQuoteTools(server: McpServer, client: ZentriaClient
     server,
     "get-quote",
     {
-      description: "Fetch a quote (GET /api/public/sales/quotes/{id}). Scope: sales:read.",
+      description: `Fetch a quote (GET /api/public/sales/quotes/{id}). ${STATUS_HELP} Scope: sales:read.`,
       annotations: { readOnlyHint: true },
       inputSchema: z.object({ id }),
     },
@@ -51,7 +79,7 @@ export function registerSalesQuoteTools(server: McpServer, client: ZentriaClient
     server,
     "create-quote",
     {
-      description: `Create a draft quote on a deal (POST /api/public/sales/deals/{dealId}/quotes). ${UPLOAD_HELP} Sending the quote to the customer is done by a seller in Zentria, not here. Scope: sales:write.`,
+      description: `Create a draft quote on a deal (POST /api/public/sales/deals/{dealId}/quotes). ${UPLOAD_HELP} Then fill in the details for the customer with update-quote. Sending is done by the seller in Zentria, because the seller signs by sending; tell the user the quote is ready on the deal. Scope: sales:write.`,
       inputSchema: z.object({
         dealId: z.number().int().positive().describe("Deal id."),
         title: z.string().min(1).max(255).describe("Title of the quote, as the customer will see it."),
@@ -84,15 +112,19 @@ export function registerSalesQuoteTools(server: McpServer, client: ZentriaClient
     server,
     "update-quote",
     {
-      description: "Change the title of a draft quote (PATCH /api/public/sales/quotes/{id}). Scope: sales:write.",
-      inputSchema: z.object({ id, title: z.string().min(1).max(255) }),
+      description:
+        "Change a draft quote (PATCH /api/public/sales/quotes/{id}): the title and what the customer sees in the mail and on the signing page. Only the fields you pass change. The seller then signs and sends it in Zentria. Scope: sales:write.",
+      inputSchema: z.object({ id, title: z.string().min(1).max(255).optional(), ...DETAILS }),
     },
-    async (input) =>
-      client.request({
+    async (input) => {
+      const { id: quoteId, ...body } = input;
+
+      return client.request({
         method: "PATCH",
-        path: `/api/public/sales/quotes/${encodePathSegment(input.id)}`,
-        body: { title: input.title },
-      }),
+        path: `/api/public/sales/quotes/${encodePathSegment(quoteId)}`,
+        body: Object.fromEntries(Object.entries(body).filter(([, value]) => value !== undefined)),
+      });
+    },
   );
 
   registerJsonTool(
