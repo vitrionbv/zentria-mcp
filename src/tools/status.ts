@@ -105,6 +105,28 @@ export function registerStatusTools(server: McpServer, client: ZentriaClient): v
   });
 
   registerApiTool(server, client, {
+    name: "set-business-profile-grid",
+    description:
+      "Set the grid of a Business Profile location, the same as saving the Grid tab in Zentria (PUT /api/public/business-profiles/locations/{locationId}/grid). Use it to put the keywords to track (1 to 5) on a listing, for example when moving keywords over from Localo or BriefcaseGMB. Only the sent fields change; keywords replaces the whole list. A location without a grid starts from size 7 (7x7), radiusKm 5, zoom 13, mobile, Google Search, frequency monthly and enabled, centred on the listing (send centerLat and centerLng when the listing has no coordinates). Monthly grids measure on the 1st of every month at 06:00 Amsterdam time. Saving measures nothing, but a new or newly scheduled grid gets its first run within about 15 minutes and every run costs DataForSEO credit (estimateUsd in the answer is one run); confirm with the user before switching on many grids. Answers locationId, grid, estimateUsd and estimateStandardUsd. Refused (422) when the location has no Google place id, no centre or no keywords. Scope: business-profiles-admin:write.",
+    method: "PUT",
+    path: "/api/public/business-profiles/locations/{locationId}/grid",
+    input: {
+      locationId: z.number().int().positive().describe("Location id from list-business-profile-locations."),
+      keywords: z.array(z.string().min(1).max(120)).min(1).max(5).optional().describe("The keywords to track, 1 to 5. Replaces the current list. Required for a location without a grid."),
+      size: z.union([z.literal(3), z.literal(5), z.literal(7), z.literal(9)]).optional().describe("Points per side: 3, 5, 7 (default) or 9."),
+      radiusKm: z.number().min(0.5).max(25).optional().describe("Distance of the outer points from the centre in km (default 5)."),
+      zoom: z.number().int().min(10).max(17).optional().describe("Map zoom per search (default 13). Keep it the same over time."),
+      centerLat: z.number().min(-90).max(90).optional().describe("Centre latitude; default the listing itself."),
+      centerLng: z.number().min(-180).max(180).optional().describe("Centre longitude; default the listing itself."),
+      device: z.enum(["mobile", "desktop"]).optional().describe("Google Maps device (default mobile); Search always measures mobile."),
+      source: z.enum(["search", "maps"]).optional().describe("Source of the scheduled runs: search (default for a new grid) or maps."),
+      frequency: z.enum(["weekly", "biweekly", "monthly", "manual"]).optional().describe("How often to measure (default monthly, on the 1st)."),
+      enabled: z.boolean().optional().describe("Measure on schedule (default true)."),
+    },
+    readOnly: false,
+  });
+
+  registerApiTool(server, client, {
     name: "list-business-profile-service-pushes",
     description:
       "Services of a location that were sent to Google from Zentria, newest first (GET /api/public/business-profiles/locations/{locationId}/service-pushes): mode (add or replace), status (queued, pending = Google is reviewing, published, differs = Google shows another list, failed, superseded), how many were added and removed, which ones Google left out, who sent it and when it was checked. Empty when sending services is not switched on for the team. The service list itself is standardProfile.services of get-business-profile-location. Sending is only possible in Zentria. Scope: business-profiles:read.",
