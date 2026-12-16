@@ -502,12 +502,12 @@ export function registerBusinessProfileTools(server: McpServer, client: ZentriaC
 
   registerApiTool(server, client, {
     name: "bulk-approve-business-profile-review-replies",
-    description: `Approve many reply drafts and queue them for sending (POST ${BASE}/review-replies/bulk-approve). Give ids (up to 100), or approveAll true with locationId for all pending drafts of that location (at most 200). Drafts of unverified locations and of reviews that already have a reply are skipped. Answers {"queued": n}. Scope: business-profiles:write.`,
+    description: `Approve many reply drafts and queue them for sending (POST ${BASE}/review-replies/bulk-approve). Give ids (up to 100), or approveAll true with locationId for all pending drafts for 4 and 5 stars of that location (at most 200; drafts for 1 to 3 stars are skipped, they belong to the customer). For only the drafts without any warning use approve-safe-business-profile-review-replies. Drafts of unverified locations and of reviews that already have a reply are skipped. Answers {"queued": n}. Scope: business-profiles:write.`,
     method: "POST",
     path: `${BASE}/review-replies/bulk-approve`,
     input: {
       ids: z.array(z.number().int().positive()).max(100).optional().describe("Reply ids."),
-      approveAll: z.boolean().optional().describe("Approve all pending drafts of locationId."),
+      approveAll: z.boolean().optional().describe("Approve all pending 4 and 5 star drafts of locationId; 1 to 3 stars are skipped."),
       locationId: z.number().int().positive().optional(),
     },
   });
