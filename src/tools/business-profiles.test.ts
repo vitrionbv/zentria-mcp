@@ -24,3 +24,51 @@ describe("business profile location tools", () => {
     }
   });
 });
+
+describe("business profile review reply tools", () => {
+  function captureRequests() {
+    const handlers = new Map<string, (input: Record<string, unknown>) => Promise<unknown>>();
+    const descriptions = new Map<string, string>();
+    const requests: Array<Record<string, unknown>> = [];
+    const server = {
+      registerTool: (
+        name: string,
+        options: { description?: string },
+        handler: (input: Record<string, unknown>) => Promise<unknown>,
+      ) => {
+        descriptions.set(name, options.description ?? "");
+        handlers.set(name, handler);
+      },
+    };
+    const client = {
+      request: async (request: Record<string, unknown>) => {
+        requests.push(request);
+
+        return {};
+      },
+    };
+    registerBusinessProfileTools(server as never, client as never);
+
+    return { handlers, descriptions, requests };
+  }
+
+  it("approves safe drafts with a confirmed count and explains what is skipped", async () => {
+    const { handlers, descriptions, requests } = captureRequests();
+
+    expect(descriptions.get("approve-safe-business-profile-review-replies")).toContain("1 to 3 star drafts are never sent");
+    expect(descriptions.get("approve-safe-business-profile-review-replies")).toContain("Scope: business-profiles:write.");
+
+    await handlers.get("approve-safe-business-profile-review-replies")?.({ confirmCount: 3, locationId: 7 });
+
+    expect(JSON.stringify(requests[0])).toContain("/review-replies/approve-safe");
+    expect(JSON.stringify(requests[0])).toContain('"confirmCount":3');
+  });
+
+  it("lists the for customer queue of reviews", async () => {
+    const { handlers, requests } = captureRequests();
+
+    await handlers.get("list-business-profile-reviews")?.({ forCustomer: true });
+
+    expect(JSON.stringify(requests[0])).toContain('"for_customer":"true"');
+  });
+});

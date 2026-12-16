@@ -87,7 +87,7 @@ export function registerBusinessProfileTools(server: McpServer, client: ZentriaC
     "list-business-profile-reviews",
     {
       description:
-        "List Google reviews, newest first (GET /api/public/business-profiles/reviews). Each review has dismissedAt (set when the team took it out of the unanswered queue without replying) and replyBlocked (Google refused a reply, usually because it hides the review on Maps). For the reviews still to answer use answered=false and dismissed=false. Scope: business-profiles:read.",
+        "List Google reviews, newest first (GET /api/public/business-profiles/reviews). Each review has dismissedAt (set when the team took it out of the unanswered queue without replying) and replyBlocked (Google refused a reply, usually because it hides the review on Maps). For the reviews still to answer use answered=false and dismissed=false. forCustomer=true lists the For customer queue: unanswered 1 to 3 star reviews the reply settings send to the customer (no draft is made for them); forCustomer=false lists the unanswered reviews the team answers itself. Scope: business-profiles:read.",
       annotations: { readOnlyHint: true },
       inputSchema: z.object({
         ...pageSchema,
@@ -99,6 +99,12 @@ export function registerBusinessProfileTools(server: McpServer, client: ZentriaC
           .optional()
           .describe("true for reviews dismissed without a reply, false for reviews that are not dismissed."),
         since: z.string().optional().describe("ISO-8601 date or datetime: only reviews created at or after it."),
+        forCustomer: z
+          .boolean()
+          .optional()
+          .describe(
+            "true for the unanswered reviews that go to the customer (For customer tab), false for the unanswered reviews the team answers (Unanswered tab).",
+          ),
       }),
     },
     async (input) =>
@@ -110,6 +116,7 @@ export function registerBusinessProfileTools(server: McpServer, client: ZentriaC
           answered: input.answered,
           dismissed: input.dismissed,
           since: input.since,
+          for_customer: input.forCustomer,
         }),
       }),
   );
@@ -502,6 +509,23 @@ export function registerBusinessProfileTools(server: McpServer, client: ZentriaC
       ids: z.array(z.number().int().positive()).max(100).optional().describe("Reply ids."),
       approveAll: z.boolean().optional().describe("Approve all pending drafts of locationId."),
       locationId: z.number().int().positive().optional(),
+    },
+  });
+
+  registerApiTool(server, client, {
+    name: "approve-safe-business-profile-review-replies",
+    description: `Approve every safe reply draft and queue it for sending, at most 200 per call (POST ${BASE}/review-replies/approve-safe). Safe means: written by AI or a template, 4 or 5 stars on a star rating set to automatic in the reply settings (4 and 5 when none is), no warning (no flags such as complaint or criticism, no issues such as name_mismatch, not needs-human, confidence at least 0.8), verified location, review without a reply. Drafts made before the name and criticism checks are skipped until they are generated again. 1 to 3 star drafts are never sent. Call it first without confirmCount: it answers 422 with the number of safe drafts and why the others are skipped. Then call it again with that number as confirmCount. Optional locationId or customerId. Answers {"queued": n}. Scope: business-profiles:write.`,
+    method: "POST",
+    path: `${BASE}/review-replies/approve-safe`,
+    input: {
+      confirmCount: z
+        .number()
+        .int()
+        .min(0)
+        .optional()
+        .describe("Number of safe drafts you expect, from the 422 answer of a call without it."),
+      locationId: z.number().int().positive().optional().describe("Only drafts of this location."),
+      customerId: z.number().int().positive().optional().describe("Only drafts of the locations of this customer."),
     },
   });
 

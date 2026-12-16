@@ -45,7 +45,7 @@ const hours = z.record(
 const settingsObject = z
   .record(z.string(), z.unknown())
   .describe(
-    "Reply settings: mode (off, templates or ai), ratings (per star 1-5: skip, draft or auto), noText, tone, toneNotes, formality, language, length, useFirstName, signOff, dos, donts, bannedWords, examples, negativeInstruction, model, autoSendDelayMinutes, businessHoursOnly, templates. Start from the settings of an existing profile (get-business-profile-reply-profile).",
+    "Reply settings: mode (off, templates or ai), ratings (per star 1-5: skip, draft or auto; 1-3 also customer, the default, which makes no draft and lists the review in the For customer queue; auto only for 4-5), noText, tone, toneNotes, formality, language, length, useFirstName, signOff, dos, donts, bannedWords, examples, negativeInstruction, model, autoSendDelayMinutes, businessHoursOnly, templates. Start from the settings of an existing profile (get-business-profile-reply-profile).",
   );
 
 const scheduleFields = {
