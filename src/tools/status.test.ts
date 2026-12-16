@@ -41,6 +41,17 @@ describe("status tools", () => {
     expect(calls[0]).toMatchObject({ method: "POST", path: "/api/public/business-profiles/locations/5/grid/run", body: { mode: "standard" } });
   });
 
+  it("sets the grid of a location with a PUT and only the sent fields", async () => {
+    const { calls, run } = statusTools();
+    await run("set-business-profile-grid", { locationId: 5, keywords: ["airco installeren", "airco kopen"], radiusKm: 8 });
+    expect(calls[0]).toMatchObject({
+      method: "PUT",
+      path: "/api/public/business-profiles/locations/5/grid",
+      body: { keywords: ["airco installeren", "airco kopen"], radiusKm: 8 },
+    });
+    expect(calls[0].body).not.toHaveProperty("size");
+  });
+
   it("sends the source and depth of a grid run in the body", async () => {
     const { calls, run } = statusTools();
     await run("start-business-profile-grid-run", { locationId: 5, source: "search", depth: 10 });

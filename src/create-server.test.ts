@@ -121,6 +121,7 @@ const EXPECTED_TOOLS = [
   "list-business-profile-grid-runs",
   "get-business-profile-grid-run",
   "start-business-profile-grid-run",
+  "set-business-profile-grid",
   "list-business-profile-service-pushes",
   "get-sales-attribution-report",
 ];
@@ -175,6 +176,8 @@ describe("scope aware tools", () => {
     expect(reader).toContain("get-business-profile-grid");
     expect(reader).not.toContain("start-business-profile-grid-run");
     expect(admin).toContain("start-business-profile-grid-run");
+    expect(reader).not.toContain("set-business-profile-grid");
+    expect(admin).toContain("set-business-profile-grid");
   });
 
   it("registers every tool when the token lists no scopes", () => {
