@@ -48,4 +48,10 @@ describe("google resource matching tools", () => {
       body: { provider: "google_analytics", config: { resourceId: "123456" } },
     });
   });
+
+  it("lists the google resources with the filters as query", async () => {
+    const { calls, run } = connectionTools();
+    await run("list-google-resources", { kind: "analytics", googleAccountId: 3, linked: false });
+    expect(calls[0]).toEqual({ method: "GET", path: "/api/public/google-resources", query: { kind: "analytics", googleAccountId: 3, linked: false }, body: undefined });
+  });
 });

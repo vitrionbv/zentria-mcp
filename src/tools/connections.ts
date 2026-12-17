@@ -308,7 +308,7 @@ export function registerConnectionTools(server: McpServer, client: ZentriaClient
   registerApiTool(server, client, {
     name: "list-campaign-integrations",
     description:
-      "List the generic integrations of a campaign (WordPress, Google Search Console, Google Analytics) (GET /api/public/campaigns/{campaignId}/integrations). Only the keys of the settings are returned. Scope: connections:read.",
+      "List the generic integrations of a campaign (WordPress, Google Search Console, Google Analytics, Google Ads) (GET /api/public/campaigns/{campaignId}/integrations). Only the keys of the settings are returned, except for the Google providers: those also return resourceId, resourceName and googleAccountId, so existing links can be checked. Scope: connections:read.",
     path: "/api/public/campaigns/{campaignId}/integrations",
     input: { campaignId, ...page },
   });
@@ -316,7 +316,7 @@ export function registerConnectionTools(server: McpServer, client: ZentriaClient
   registerApiTool(server, client, {
     name: "get-campaign-integration",
     description:
-      "Get a generic integration of a campaign (GET /api/public/campaign-integrations/{id}). Only the keys of the settings are returned. Scope: connections:read.",
+      "Get a generic integration of a campaign (GET /api/public/campaign-integrations/{id}). Only the keys of the settings are returned; Google slots also give resourceId, resourceName and googleAccountId. Scope: connections:read.",
     path: "/api/public/campaign-integrations/{id}",
     input: { id: connectionId("Integration") },
   });
@@ -353,6 +353,29 @@ export function registerConnectionTools(server: McpServer, client: ZentriaClient
     path: "/api/public/campaign-integrations/{id}",
     input: { id: connectionId("Integration") },
     destructive: true,
+  });
+
+  // Search Console sites and GA4 properties the team's Google logins can read
+  registerApiTool(server, client, {
+    name: "list-google-resources",
+    description:
+      "List the Search Console sites and GA4 properties the team's Google logins can read, the same list as the choice list on the campaign page (GET /api/public/google-resources). externalId is the value for config.resourceId in create-campaign-integration. Each row has hosts (domains: GA4 web stream address or a domain name), accounts (the Google logins that can read it) and linkedCampaignIds. Scope: connections:read.",
+    path: "/api/public/google-resources",
+    input: {
+      kind: googleKind.optional().describe("Only Search Console or only GA4."),
+      googleAccountId: z.number().int().positive().optional().describe("Only what this Google login can read."),
+      status: z.enum(["active", "no_access", "all"]).optional().describe("active (default), no_access or all."),
+      linked: z.boolean().optional().describe("true: only linked to a campaign, false: only not linked."),
+      ...page,
+      q: z.string().optional().describe("Search in name, id and domain."),
+    },
+  });
+
+  registerApiTool(server, client, {
+    name: "get-google-resource",
+    description: "Get one Search Console site or GA4 property of the team (GET /api/public/google-resources/{id}). Scope: connections:read.",
+    path: "/api/public/google-resources/{id}",
+    input: { id: z.number().int().positive().describe("Id from list-google-resources (not the externalId).") },
   });
 
   // Search Console and GA4 matched on the domain of the customer's site
