@@ -302,7 +302,8 @@ export function registerConnectionTools(server: McpServer, client: ZentriaClient
   });
 
   // Generic integrations
-  const provider = z.enum(["wordpress", "google_search_console", "google_analytics"]);
+  const provider = z.enum(["wordpress", "google_search_console", "google_analytics", "google_ads"]);
+  const googleKind = z.enum(["search_console", "analytics"]);
 
   registerApiTool(server, client, {
     name: "list-campaign-integrations",
@@ -323,16 +324,23 @@ export function registerConnectionTools(server: McpServer, client: ZentriaClient
   registerApiTool(server, client, {
     name: "create-campaign-integration",
     description:
-      "Add a generic integration to a campaign, one per provider (POST /api/public/campaigns/{campaignId}/integrations). Scope: connections:write.",
+      "Add a generic integration to a campaign, one per provider (POST /api/public/campaigns/{campaignId}/integrations). For google_search_console, google_analytics and google_ads send config.resourceId: the Search Console site URL or sc-domain property, the GA4 property id, or the Ads customer id. Zentria checks that a Google login of the team can read it, picks that login and starts the import, like the campaign page. The campaign needs the website or SEO service (Ads: the Google Ads service). To link many campaigns at once on the domain of their site, use match-campaign-google-resources and link-campaign-google-resources. Scope: connections:write.",
     method: "POST",
     path: "/api/public/campaigns/{campaignId}/integrations",
-    input: { campaignId, provider, config: z.record(z.string(), z.unknown()).optional().describe("Settings of the integration.") },
+    input: {
+      campaignId,
+      provider,
+      config: z
+        .record(z.string(), z.unknown())
+        .optional()
+        .describe("Settings of the integration. For the Google providers: {resourceId: \"sc-domain:example.nl\"} or {resourceId: \"123456789\"}."),
+    },
   });
 
   registerApiTool(server, client, {
     name: "update-campaign-integration",
     description:
-      "Update a generic integration: provider and settings, which replace the old settings (PUT /api/public/campaign-integrations/{id}). Scope: connections:write.",
+      "Update a generic integration: provider and settings, which replace the old settings (PUT /api/public/campaign-integrations/{id}). For the Google providers config.resourceId relinks the slot to another site or property. Scope: connections:write.",
     method: "PUT",
     path: "/api/public/campaign-integrations/{id}",
     input: { id: connectionId("Integration"), provider, config: z.record(z.string(), z.unknown()).optional() },
@@ -345,6 +353,31 @@ export function registerConnectionTools(server: McpServer, client: ZentriaClient
     path: "/api/public/campaign-integrations/{id}",
     input: { id: connectionId("Integration") },
     destructive: true,
+  });
+
+  // Search Console and GA4 matched on the domain of the customer's site
+  registerApiTool(server, client, {
+    name: "match-campaign-google-resources",
+    description:
+      "Dry run: match every campaign of the team that takes a website or SEO service to its Search Console site and GA4 property on the domain of the customer's site (form pages, mailbox domain, Business Profile website, GA4 web stream address). Saves nothing (GET /api/public/google-resource-matches). One row per campaign and kind with status match (exactly one fits), already_linked or doubt, and for a doubt the reason: no_domain, no_match, multiple_matches (see candidates), shared_domain (used by campaigns of several customers) or no_reader (no Google login can read it). totals counts them. Scope: connections:read.",
+    path: "/api/public/google-resource-matches",
+    input: {
+      kind: googleKind.optional().describe("Only Search Console or only GA4. Both when left out."),
+      status: z.enum(["match", "already_linked", "doubt"]).optional().describe("Only rows with this status, for example doubt for the list the team checks by hand."),
+      campaignIds: z.string().optional().describe("Comma-separated campaign ids to limit the report to."),
+    },
+  });
+
+  registerApiTool(server, client, {
+    name: "link-campaign-google-resources",
+    description:
+      "Link every clear match of match-campaign-google-resources (status match) and leave doubtful cases and existing links alone (POST /api/public/google-resource-matches/link). Each new link starts its import. Returns the report with status linked for the new links. Run the dry run first and show it to the user. Scope: connections:write.",
+    method: "POST",
+    path: "/api/public/google-resource-matches/link",
+    input: {
+      kinds: z.array(googleKind).min(1).optional().describe("Which kinds to link. Both when left out."),
+      campaignIds: z.array(z.number().int().positive()).max(500).optional().describe("Only these campaigns."),
+    },
   });
 
   // Voys accounts of the team
