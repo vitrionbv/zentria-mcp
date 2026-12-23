@@ -15,7 +15,7 @@ export function registerCrmTools(server: McpServer, client: ZentriaClient): void
     "list-crm-leads",
     {
       description:
-        "List CRM leads of the team, newest first (GET /api/public/crm/leads). Each lead has its contact details, customer and campaign, source (elementor, voys, tentelecom or mail), review status, lead value (leadValueCents in euro cents plus category key and label, null until classified), billing period and invoice (isInvoiced, invoiceId, invoiceNumber, invoiceStatus, invoicedAmountCents). Use list-crm-lead-value-categories for the category tariffs. The werkbak queues are filters here: needsExtraCheck, workbenchQueue, rejectedByType and rejectionConfirmed. Scope: crm:read.",
+        "List CRM leads of the team, newest first (GET /api/public/crm/leads). Each lead has its contact details, customer and campaign, source (elementor, voys, tentelecom or mail), review status, lead value (leadValueCents in euro cents plus category key and label, null until classified), billing period and invoice (isInvoiced, invoiceId, invoiceNumber, invoiceStatus, invoicedAmountCents). Use list-crm-lead-value-categories for the category tariffs. origin holds the page the form was on and the UTM tags (null when unknown or when the seo-results module is off); it is the form page, not always the landing page. The werkbak queues are filters here: needsExtraCheck, workbenchQueue, rejectedByType and rejectionConfirmed. Scope: crm:read.",
       annotations: { readOnlyHint: true },
       inputSchema: z.object({
         ...paginationSchema,
@@ -37,6 +37,11 @@ export function registerCrmTools(server: McpServer, client: ZentriaClient): void
           .enum(["elementor", "voys", "tentelecom", "mail"])
           .optional()
           .describe("Where the lead first came in: elementor (form), voys or tentelecom (phone, 10telecom) or mail."),
+        pageUrl: z
+          .string()
+          .optional()
+          .describe("Address of the page the form was sent from, or none for leads without a known page. www, a slash at the end and the query string make no difference. 404 when the seo-results module is off."),
+        utmSource: z.string().optional().describe("Exact utm_source of the visit, or none. 404 when the seo-results module is off."),
         leadValueCategory: z
           .string()
           .optional()
