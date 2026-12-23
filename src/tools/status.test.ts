@@ -35,6 +35,12 @@ describe("status tools", () => {
     expect(calls[0]).toEqual({ method: "GET", path: "/api/public/campaigns/12/search-console", query: { by: "query", page: "/contact/", limit: 50 }, body: undefined });
   });
 
+  it("asks the seo results with its switches as query", async () => {
+    const { calls, run } = statusTools();
+    await run("get-campaign-seo-results", { id: 12, withoutLeads: true, sort: "leads" });
+    expect(calls[0]).toEqual({ method: "GET", path: "/api/public/campaigns/12/seo-results", query: { withoutLeads: true, sort: "leads" }, body: undefined });
+  });
+
   it("starts a grid run with a POST to the location", async () => {
     const { calls, run } = statusTools();
     await run("start-business-profile-grid-run", { locationId: 5 });
