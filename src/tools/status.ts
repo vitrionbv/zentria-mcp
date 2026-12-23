@@ -49,6 +49,25 @@ export function registerStatusTools(server: McpServer, client: ZentriaClient): v
   });
 
   registerApiTool(server, client, {
+    name: "get-campaign-search-console",
+    description:
+      "Search Console history of the website of a campaign per page, keyword, keyword per page or day (GET /api/public/campaigns/{id}/search-console). Use it for questions like \"which pages get clicks\" or \"which keywords bring people to /contact/\". Each row has clicks, impressions, ctr in % and position (weighted by impressions, lower is better). total is what Google counts for the selection, listed adds up all rows, notListed is the difference: rare keywords Google hides for privacy and rows it leaves out, so never present the listed keywords as complete. status: not_linked (link a site first), waiting or fetching (older history is still coming in, complete from dataFrom on) or ready. Presets end on dataUntil, the last final day, 2 to 3 days ago. The numbers are for the whole site; siteCampaignIds are the campaigns that share it. Google never tells which keyword one lead used. 404 when the seo-results module is off for the team. Scope: business-profiles:read.",
+    path: "/api/public/campaigns/{id}/search-console",
+    input: {
+      id: z.number().int().positive().describe("Campaign id from list-campaigns."),
+      by: z.enum(["page", "query", "page_query", "day"]).optional().describe("What one row is (default page). query = keyword, page_query = keyword per page."),
+      page: z.string().min(1).optional().describe("Only this page: a path like /contact/ or a full address."),
+      query: z.string().min(1).optional().describe("Only keywords that contain this text."),
+      period: period.period.describe("Default last_28."),
+      from: period.from,
+      to: period.to,
+      sort: z.enum(["clicks", "impressions", "position"]).optional().describe("Default clicks. Days are always in order."),
+      limit: z.number().int().min(1).max(1000).optional().describe("Rows per answer (default 100). rowCount is the number of rows in all."),
+      offset: z.number().int().min(0).optional().describe("Rows to skip."),
+    },
+  });
+
+  registerApiTool(server, client, {
     name: "get-business-profile-grid",
     description:
       "Grid rank tracking of a Business Profile location (GET /api/public/business-profiles/locations/{locationId}/grid): the grid (size, radius, keywords, frequency, source of its scheduled runs, scheduledMode, next run; null when not set up), estimateScheduledUsd (what one scheduled run costs; scheduled runs always use the cheaper standard queue), the cost estimate of one run started by hand (estimates[source][depth][live|standard] for every choice), the DataForSEO budget of the team (connected, monthly budget, spent this month; spentThisMonthUsd is the whole team, all locations and grid checks together, not this location), the latest finished run per keyword and source with gridScore (0-100), avgRank, top3Pct, top10Pct, foundPct, the score of the run before and the trend, and the latest 20 runs. Every run has a source: search (Google Search on mobile, 15 deep by default; top 3 = the local block above the regular results) or maps (Google Maps, 100 deep; all runs from before the source choice). Scores of the two sources do not compare, so never mix them in one trend. Grid score per point: position 1-3 = 100, 4-10 = 50, 11-20 = 20, lower or not found = 0. Scope: business-profiles:read.",
