@@ -118,6 +118,7 @@ const EXPECTED_TOOLS = [
   "get-customer-status",
   "get-campaign-google-data",
   "get-campaign-search-console",
+  "get-campaign-seo-results",
   "get-business-profile-grid",
   "list-business-profile-grid-runs",
   "get-business-profile-grid-run",

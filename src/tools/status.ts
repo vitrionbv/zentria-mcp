@@ -68,6 +68,28 @@ export function registerStatusTools(server: McpServer, client: ZentriaClient): v
   });
 
   registerApiTool(server, client, {
+    name: "get-campaign-seo-results",
+    description:
+      "SEO results of the website of a campaign: per page the clicks, impressions and position from Google next to the leads that came through a form on that page (GET /api/public/campaigns/{id}/seo-results). Use it for questions like \"which pages bring in leads\" or \"which pages get clicks but no leads\" (withoutLeads). leads, approved, toReview and valueCents leave out leads that came through an ad, those are in adLeads. approved is the status of today without disputed leads, toReview still has to be judged. valueCents is null without crm:read. unlinked are leads that belong to no page of the site: noPage, calls and otherSite. Never calculate a conversion rate: visitors from other sources use the same forms. Clicks are for the whole site, leads for leadCampaignIds. Presets end on dataUntil, the last final Google day, 2 to 3 days ago. previous is null when the period before is not completely stored; trend has blocks of seven days. status: not_linked, waiting, period_not_ready, fetching (complete from dataFrom on) or ready. For keywords of a page use get-campaign-search-console. 404 when the seo-results module is off for the team. Scope: business-profiles:read.",
+    path: "/api/public/campaigns/{id}/seo-results",
+    input: {
+      id: z.number().int().positive().describe("Campaign id from list-campaigns."),
+      page: z.string().min(1).optional().describe("Only this page: a path like /contact/ or a full address. total, previous and trend are then for that page."),
+      search: z.string().min(1).optional().describe("Only pages with this text in the address."),
+      withoutLeads: z.boolean().optional().describe("true for only pages with clicks and no leads."),
+      onlyCampaign: z.boolean().optional().describe("true to count only leads of this campaign. By default the leads of all campaigns on the site count."),
+      category: z.string().min(1).optional().describe("Only leads with this lead value category key, or unclassified or other. Needs crm:read."),
+      period: period.period.describe("Default last_28."),
+      from: period.from,
+      to: period.to,
+      sort: z.enum(["clicks", "impressions", "position", "leads", "approved", "value", "page"]).optional().describe("Default clicks. value needs crm:read."),
+      dir: z.enum(["asc", "desc"]).optional().describe("Default desc."),
+      limit: z.number().int().min(1).max(1000).optional().describe("Rows per answer (default 100). rowCount is the number of rows in all."),
+      offset: z.number().int().min(0).optional().describe("Rows to skip."),
+    },
+  });
+
+  registerApiTool(server, client, {
     name: "get-business-profile-grid",
     description:
       "Grid rank tracking of a Business Profile location (GET /api/public/business-profiles/locations/{locationId}/grid): the grid (size, radius, keywords, frequency, source of its scheduled runs, scheduledMode, next run; null when not set up), estimateScheduledUsd (what one scheduled run costs; scheduled runs always use the cheaper standard queue), the cost estimate of one run started by hand (estimates[source][depth][live|standard] for every choice), the DataForSEO budget of the team (connected, monthly budget, spent this month; spentThisMonthUsd is the whole team, all locations and grid checks together, not this location), the latest finished run per keyword and source with gridScore (0-100), avgRank, top3Pct, top10Pct, foundPct, the score of the run before and the trend, and the latest 20 runs. Every run has a source: search (Google Search on mobile, 15 deep by default; top 3 = the local block above the regular results) or maps (Google Maps, 100 deep; all runs from before the source choice). Scores of the two sources do not compare, so never mix them in one trend. Grid score per point: position 1-3 = 100, 4-10 = 50, 11-20 = 20, lower or not found = 0. Scope: business-profiles:read.",
