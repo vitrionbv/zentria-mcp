@@ -71,4 +71,29 @@ describe("business profile review reply tools", () => {
 
     expect(JSON.stringify(requests[0])).toContain('"for_customer":"true"');
   });
+
+  it("lists reviews from before a date", async () => {
+    const { handlers, requests } = captureRequests();
+
+    await handlers.get("list-business-profile-reviews")?.({ before: "2025-12-24" });
+
+    expect(JSON.stringify(requests[0])).toContain('"before":"2025-12-24"');
+  });
+
+  it.each([
+    ["bulk-dismiss-business-profile-reviews", "/reviews/bulk-dismiss"],
+    ["bulk-restore-business-profile-reviews", "/reviews/bulk-restore"],
+    ["bulk-reject-business-profile-review-replies", "/review-replies/bulk-reject"],
+    ["bulk-reopen-business-profile-review-replies", "/review-replies/bulk-reopen"],
+    ["generate-business-profile-review-reply-drafts", "/reviews/generate-drafts"],
+  ])("%s sends the given ids", async (name, path) => {
+    const { handlers, descriptions, requests } = captureRequests();
+
+    await handlers.get(name)?.({ ids: [4, 5] });
+
+    expect(descriptions.get(name)).toContain("Scope: business-profiles:write.");
+    expect(requests).toHaveLength(1);
+    expect(requests[0]).toMatchObject({ method: "POST", body: { ids: [4, 5] } });
+    expect(String(requests[0].path)).toMatch(new RegExp(`${path}$`));
+  });
 });

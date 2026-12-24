@@ -99,6 +99,10 @@ export function registerBusinessProfileTools(server: McpServer, client: ZentriaC
           .optional()
           .describe("true for reviews dismissed without a reply, false for reviews that are not dismissed."),
         since: z.string().optional().describe("ISO-8601 date or datetime: only reviews created at or after it."),
+        before: z
+          .string()
+          .optional()
+          .describe("ISO-8601 date or datetime: only reviews created before it, for example to collect old reviews to dismiss."),
         forCustomer: z
           .boolean()
           .optional()
@@ -116,6 +120,7 @@ export function registerBusinessProfileTools(server: McpServer, client: ZentriaC
           answered: input.answered,
           dismissed: input.dismissed,
           since: input.since,
+          before: input.before,
           for_customer: input.forCustomer,
         }),
       }),
@@ -531,13 +536,51 @@ export function registerBusinessProfileTools(server: McpServer, client: ZentriaC
 
   registerApiTool(server, client, {
     name: "generate-business-profile-review-reply-drafts",
-    description: `Queue AI reply drafts for all unanswered reviews without an open draft, at most 200, optionally of one location (POST ${BASE}/reviews/generate-drafts). confirmCount has to equal the number of affected reviews; otherwise the call answers 422 with the real number so you can confirm it. The drafts wait for approval. Scope: business-profiles:write.`,
+    description: `Queue AI reply drafts for all unanswered reviews without an open draft, at most 200, optionally of one location (POST ${BASE}/reviews/generate-drafts). confirmCount has to equal the number of affected reviews; otherwise the call answers 422 with the real number so you can confirm it. Or give ids to queue drafts for exactly those reviews: an open AI or template draft is replaced, a draft somebody wrote, edited or approved is kept and counted as skipped; answers {"queued": n, "skipped": n}. The drafts wait for approval. Scope: business-profiles:write.`,
     method: "POST",
     path: `${BASE}/reviews/generate-drafts`,
     input: {
-      confirmCount: z.number().int().min(0).describe("Number of unanswered reviews without a draft that you expect."),
-      locationId: z.number().int().positive().optional(),
+      confirmCount: z
+        .number()
+        .int()
+        .min(0)
+        .optional()
+        .describe("Number of unanswered reviews without a draft that you expect. Required without ids, ignored with ids."),
+      locationId: z.number().int().positive().optional().describe("Only without ids."),
+      ids: z.array(z.number().int().positive()).min(1).max(200).optional().describe("Review ids, to pick the reviews yourself."),
     },
+  });
+
+  registerApiTool(server, client, {
+    name: "bulk-dismiss-business-profile-reviews",
+    description: `Dismiss up to 200 unanswered reviews at once: they leave the unanswered queue without a reply, nothing is sent to Google and their open drafts are closed (POST ${BASE}/reviews/bulk-dismiss). For old reviews: collect the ids with list-business-profile-reviews (locationId, answered=false, dismissed=false, before). Tell the user how many reviews it covers and get their approval first. Reviews that are answered, already dismissed or whose reply is being sent are skipped. Undo with bulk-restore-business-profile-reviews. Answers {"dismissed": n, "skipped": n, "ids": [review ids]}. Scope: business-profiles:write.`,
+    method: "POST",
+    path: `${BASE}/reviews/bulk-dismiss`,
+    input: { ids: z.array(z.number().int().positive()).min(1).max(200).describe("Review ids.") },
+  });
+
+  registerApiTool(server, client, {
+    name: "bulk-restore-business-profile-reviews",
+    description: `Put up to 200 dismissed reviews back in the unanswered queue (POST ${BASE}/reviews/bulk-restore). A draft the dismissal closed waits for approval again, unless the reviewer changed the review. Answers {"restored": n, "skipped": n, "ids": [review ids], "draftsRestored": n}. Scope: business-profiles:write.`,
+    method: "POST",
+    path: `${BASE}/reviews/bulk-restore`,
+    input: { ids: z.array(z.number().int().positive()).min(1).max(200).describe("Review ids.") },
+  });
+
+  registerApiTool(server, client, {
+    name: "bulk-reject-business-profile-review-replies",
+    description: `Reject up to 200 reply drafts at once (POST ${BASE}/review-replies/bulk-reject). Nothing is sent to Google and the reviews stay unanswered; use bulk-dismiss-business-profile-reviews to take them out of the queue. Replies that were sent, are being sent or were replaced are skipped. Undo with bulk-reopen-business-profile-review-replies. Answers {"rejected": n, "skipped": n, "ids": [reply ids]}. Scope: business-profiles:write.`,
+    method: "POST",
+    path: `${BASE}/review-replies/bulk-reject`,
+    input: { ids: z.array(z.number().int().positive()).min(1).max(200).describe("Reply ids.") },
+  });
+
+  registerApiTool(server, client, {
+    name: "bulk-reopen-business-profile-review-replies",
+    description: `Let up to 200 rejected reply drafts wait for approval again (POST ${BASE}/review-replies/bulk-reopen). Skipped when the review was answered, dismissed or changed by the reviewer, or has another open draft. Answers {"reopened": n, "skipped": n, "ids": [reply ids]}. Scope: business-profiles:write.`,
+    method: "POST",
+    path: `${BASE}/review-replies/bulk-reopen`,
+    input: { ids: z.array(z.number().int().positive()).min(1).max(200).describe("Reply ids.") },
   });
 
   // ---- Changes ----
