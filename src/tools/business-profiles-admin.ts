@@ -293,7 +293,7 @@ export function registerBusinessProfileAdminTools(server: McpServer, client: Zen
 
   registerApiTool(server, client, {
     name: "give-business-profile-auto-reply-consent",
-    description: `Record the consent of the business owner for automatic replies (POST ${BASE}/locations/{id}/auto-reply-consent). Without consent nothing is ever sent automatically. Needs the manage-business-profile-reply-settings permission. Scope: ${ADMIN}.`,
+    description: `Record the consent of the business owner for automatic replies (POST ${BASE}/locations/{id}/auto-reply-consent). Without consent nothing is ever sent automatically. Refused (422) when the location is not linked to an active customer. Needs the manage-business-profile-reply-settings permission. Scope: ${ADMIN}.`,
     method: "POST",
     path: `${BASE}/locations/{id}/auto-reply-consent`,
     input: {
@@ -435,7 +435,7 @@ export function registerBusinessProfileAdminTools(server: McpServer, client: Zen
 
   registerApiTool(server, client, {
     name: "create-business-profile-post-schedule",
-    description: `Create a recurring post schedule that creates one post per location on every run (POST ${BASE}/post-schedules). Needs the manage-business-profile-posts permission. Scope: business-profiles:write.`,
+    description: `Create a recurring post schedule that creates one post per location on every run (POST ${BASE}/post-schedules). Needs the manage-business-profile-posts permission. Refused (422) when a newly added location is not linked to an active customer. Scope: business-profiles:write.`,
     method: "POST",
     path: `${BASE}/post-schedules`,
     input: postScheduleFields,
@@ -443,7 +443,7 @@ export function registerBusinessProfileAdminTools(server: McpServer, client: Zen
 
   registerApiTool(server, client, {
     name: "update-business-profile-post-schedule",
-    description: `Replace a post schedule (PUT ${BASE}/post-schedules/{id}); send the full schedule like in create. Pausing it or switching on approval sends its still-future posts back to draft. Scope: business-profiles:write.`,
+    description: `Replace a post schedule (PUT ${BASE}/post-schedules/{id}); send the full schedule like in create. Pausing it or switching on approval sends its still-future posts back to draft. Refused (422) when a newly added location is not linked to an active customer. Scope: business-profiles:write.`,
     method: "PUT",
     path: `${BASE}/post-schedules/{id}`,
     input: { id: id("Post schedule"), ...postScheduleFields },
