@@ -309,6 +309,7 @@ export function registerBusinessProfileTools(server: McpServer, client: ZentriaC
       annotations: { readOnlyHint: true },
       inputSchema: z.object({
         ...pageSchema,
+        q: z.string().optional().describe("Search in the text and title of the post, the location title and the customer name."),
         locationId: z.number().int().positive().optional().describe("Only posts of this location."),
         status: z
           .string()
@@ -319,7 +320,7 @@ export function registerBusinessProfileTools(server: McpServer, client: ZentriaC
     async (input) =>
       client.request({
         path: `${BASE}/posts`,
-        query: query(input, { location_id: input.locationId, status: input.status }),
+        query: query(input, { q: input.q, location_id: input.locationId, status: input.status }),
       }),
   );
 
