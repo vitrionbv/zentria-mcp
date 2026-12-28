@@ -128,7 +128,7 @@ export function registerCustomerTools(server: McpServer, client: ZentriaClient):
     "archive-customer",
     {
       description:
-        "Archive a customer (PATCH /api/public/customers/{id}/archive). Everything is kept; the customer leaves lists and pickers, is no longer invoiced and gets no weekly lead mail. Undo with restore-customer. Scope: customers:write.",
+        "Archive a customer (PATCH /api/public/customers/{id}/archive). Everything is kept; the customer leaves lists and pickers, is no longer invoiced and gets no weekly lead mail. Automatic replies (consent withdrawn), post and photo schedules and scheduled grids of its Google Business Profiles switch off; review sync stays on and restoring switches nothing back on. Undo with restore-customer. Scope: customers:write.",
       annotations: { destructiveHint: true },
       inputSchema: z.object({
         id: z.number().int().positive().describe("Customer id."),
@@ -147,7 +147,7 @@ export function registerCustomerTools(server: McpServer, client: ZentriaClient):
     "restore-customer",
     {
       description:
-        "Restore an archived customer so it is active again (PATCH /api/public/customers/{id}/restore). Scope: customers:write.",
+        "Restore an archived customer so it is active again (PATCH /api/public/customers/{id}/restore). Automatic replies, post and photo schedules and grids switched off on archiving stay off. Scope: customers:write.",
       inputSchema: z.object({
         id: z.number().int().positive().describe("Customer id."),
       }),
