@@ -168,7 +168,7 @@ export function registerCampaignTools(server: McpServer, client: ZentriaClient):
   registerApiTool(server, client, {
     name: "archive-campaign",
     description:
-      "Archive a campaign: its leads and reports stay, it leaves lists, pickers and the dashboard (PATCH /api/public/campaigns/{id}/archive). Refused when the customer is archived. Automatic replies (consent withdrawn), post schedules and scheduled grids of its Google Business Profiles switch off; review sync stays on and restoring switches nothing back on. detachBusinessProfiles true also unlinks them with review sync off. Scope: campaigns:write.",
+      "Archive a campaign: its leads and reports stay, it leaves lists, pickers and the dashboard (PATCH /api/public/campaigns/{id}/archive). Refused when the customer is archived. Automatic replies (consent withdrawn), post and photo schedules and scheduled grids of its Google Business Profiles switch off; review sync stays on and restoring switches nothing back on. detachBusinessProfiles true also unlinks them with review sync off. Scope: campaigns:write.",
     method: "PATCH",
     path: "/api/public/campaigns/{id}/archive",
     input: {

@@ -146,7 +146,7 @@ export function registerBusinessProfileAdminTools(server: McpServer, client: Zen
   // ---- Locations ----
   registerApiTool(server, client, {
     name: "update-business-profile-location",
-    description: `Update the link of a location to a customer and campaign, its reply profile, business context and review sync switch (PATCH ${BASE}/locations/{id}). Only the fields you send change; customerId null also unlinks the campaign. Changing the reply profile needs the manage-business-profile-reply-settings permission. Scope: ${ADMIN}.`,
+    description: `Update the link of a location to a customer and campaign, its reply profile, business context and review sync switch (PATCH ${BASE}/locations/{id}). Only the fields you send change; customerId null also unlinks the campaign. Removing the customer or linking an archived one switches automatic replies, post and photo schedules and the scheduled grid off. Changing the reply profile needs the manage-business-profile-reply-settings permission. Scope: ${ADMIN}.`,
     method: "PATCH",
     path: `${BASE}/locations/{id}`,
     input: {
@@ -615,7 +615,7 @@ export function registerBusinessProfileAdminTools(server: McpServer, client: Zen
 
   registerApiTool(server, client, {
     name: "create-business-profile-photo-schedule",
-    description: `Create a recurring photo schedule: every run one library photo per location (POST ${BASE}/photo-schedules). Needs the manage-business-profile-posts permission. Scope: business-profiles:write.`,
+    description: `Create a recurring photo schedule: every run one library photo per location (POST ${BASE}/photo-schedules). Refused (422) when a location is not linked to an active customer. Needs the manage-business-profile-posts permission. Scope: business-profiles:write.`,
     method: "POST",
     path: `${BASE}/photo-schedules`,
     input: photoScheduleFields,
