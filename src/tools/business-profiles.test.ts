@@ -72,6 +72,14 @@ describe("business profile review reply tools", () => {
     expect(JSON.stringify(requests[0])).toContain('"for_customer":"true"');
   });
 
+  it("searches posts on text", async () => {
+    const { handlers, requests } = captureRequests();
+
+    await handlers.get("list-business-profile-posts")?.({ q: "dakgoot", locationId: 3 });
+
+    expect(requests[0]).toMatchObject({ query: { q: "dakgoot", location_id: 3 } });
+  });
+
   it("lists reviews from before a date", async () => {
     const { handlers, requests } = captureRequests();
 
