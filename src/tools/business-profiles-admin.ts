@@ -443,7 +443,7 @@ export function registerBusinessProfileAdminTools(server: McpServer, client: Zen
 
   registerApiTool(server, client, {
     name: "update-business-profile-post-schedule",
-    description: `Replace a post schedule (PUT ${BASE}/post-schedules/{id}); send the full schedule like in create. Pausing it or switching on approval sends its still-future posts back to draft. Refused (422) when a newly added location is not linked to an active customer. Scope: business-profiles:write.`,
+    description: `Replace a post schedule (PUT ${BASE}/post-schedules/{id}); send the full schedule like in create. Pausing it or switching on approval sends its still-future posts back to draft. Refused (422) when a newly added location, or any location when a paused schedule is resumed, is not linked to an active customer. Scope: business-profiles:write.`,
     method: "PUT",
     path: `${BASE}/post-schedules/{id}`,
     input: { id: id("Post schedule"), ...postScheduleFields },

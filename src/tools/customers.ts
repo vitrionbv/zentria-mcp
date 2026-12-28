@@ -147,7 +147,7 @@ export function registerCustomerTools(server: McpServer, client: ZentriaClient):
     "restore-customer",
     {
       description:
-        "Restore an archived customer so it is active again (PATCH /api/public/customers/{id}/restore). Automatic replies, post schedules and grids switched off on archiving stay off. Scope: customers:write.",
+        "Restore an archived customer so it is active again (PATCH /api/public/customers/{id}/restore). Automatic replies, post and photo schedules and grids switched off on archiving stay off. Scope: customers:write.",
       inputSchema: z.object({
         id: z.number().int().positive().describe("Customer id."),
       }),
