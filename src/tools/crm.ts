@@ -222,6 +222,19 @@ export function registerCrmTools(server: McpServer, client: ZentriaClient): void
   });
 
   registerApiTool(server, client, {
+    name: "update-crm-lead-contact",
+    description:
+      "Correct the name and company of a CRM lead (PUT /api/public/crm/leads/{id}/contact). A field you leave out keeps its value, null clears it. From then on a later call, form or mail does not change the name and company any more. The submissions of the lead keep what came in. Needs the right to approve leads. Scope: crm:write.",
+    method: "PUT",
+    path: "/api/public/crm/leads/{id}/contact",
+    input: {
+      id: z.number().int().positive().describe("CRM lead id."),
+      name: z.string().max(255).nullable().optional().describe("Name of the applicant. null clears it."),
+      companyName: z.string().max(255).nullable().optional().describe("Company of the applicant. null clears it."),
+    },
+  });
+
+  registerApiTool(server, client, {
     name: "set-crm-lead-value",
     description:
       "Set the lead value category of a CRM lead; the amount follows from the category and customer prices (PUT /api/public/crm/leads/{id}/lead-value). On a lead of a draft invoice the invoice line follows. On a lead of an invoice that already went out, the difference with what was billed waits for the next invoice (a credit or an extra charge), and needs the Manage invoices right. Scope: crm-values:write.",
