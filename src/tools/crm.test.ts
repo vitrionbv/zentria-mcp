@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { registerCrmTools } from "./crm.js";
 
-type Call = { method?: string; path: string; body?: unknown };
+type Call = { method?: string; path: string; query?: Record<string, unknown>; body?: unknown };
 type Tool = { schema: { parse: (input: unknown) => Record<string, unknown> }; run: (input: Record<string, unknown>) => Promise<unknown> };
 
 function setup() {
@@ -32,5 +32,16 @@ describe("update-crm-lead-contact", () => {
 
     expect(calls[0]).toMatchObject({ method: "PUT", path: "/api/public/crm/leads/12/contact" });
     expect(calls[0].body).toEqual({ companyName: null });
+  });
+});
+
+describe("list-crm-leads", () => {
+  it("lists the open leads the AI was not sure about", async () => {
+    const { calls, tools } = setup();
+    const tool = tools.get("list-crm-leads")!;
+
+    await tool.run(tool.schema.parse({ workbenchQueue: "extra_check" }));
+
+    expect(calls[0]).toMatchObject({ path: "/api/public/crm/leads", query: { workbenchQueue: "extra_check" } });
   });
 });
