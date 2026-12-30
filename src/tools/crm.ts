@@ -15,7 +15,7 @@ export function registerCrmTools(server: McpServer, client: ZentriaClient): void
     "list-crm-leads",
     {
       description:
-        "List CRM leads of the team, newest first (GET /api/public/crm/leads). Each lead has its contact details, customer and campaign, source (elementor, voys, tentelecom or mail), review status, lead value (leadValueCents in euro cents plus category key and label, null until classified), billing period and invoice (isInvoiced, invoiceId, invoiceNumber, invoiceStatus, invoicedAmountCents). Use list-crm-lead-value-categories for the category tariffs. origin holds the page the form was on and the UTM tags (null when unknown or when the seo-results module is off); it is the form page, not always the landing page. The werkbak queues are filters here: needsExtraCheck, workbenchQueue, rejectedByType and rejectionConfirmed. Scope: crm:read.",
+        "List CRM leads of the team, newest first (GET /api/public/crm/leads). Each lead has its contact details, customer and campaign, source (elementor, voys, tentelecom or mail), review status, lead value (leadValueCents in euro cents plus category key and label, null until classified), billing period and invoice (isInvoiced, invoiceId, invoiceNumber, invoiceStatus, invoicedAmountCents). Use list-crm-lead-value-categories for the category tariffs. origin holds the page the form was on and the UTM tags (null when unknown or when the seo-results module is off); it is the form page, not always the landing page. The werkbak queues are filters here: needsExtraCheck, workbenchQueue, rejectedByType and rejectionConfirmed. extraCheckReason says why an open lead waits for a person (the AI was not sure), and rejectionBasis holds the call, mail or form an automatic rejection is based on (submissionId, source, direction, callAnswered, callDurationSeconds, receivedAt). Scope: crm:read.",
       annotations: { readOnlyHint: true },
       inputSchema: z.object({
         ...paginationSchema,
@@ -56,13 +56,13 @@ export function registerCrmTools(server: McpServer, client: ZentriaClient): void
           .boolean()
           .optional()
           .describe(
-            "true for the extra-check queue: rejected by AI or the system, not yet confirmed, and with a lead value category, a possible duplicate, or a request that fits no category of the campaign package. false for all other leads.",
+            "true for leads a person must check: open leads the AI was not sure about or that may be a duplicate, and leads rejected by AI or the system, not yet confirmed, with a lead value category, a possible duplicate, or a request that fits no category of the campaign package. false for all other leads.",
           ),
         workbenchQueue: z
-          .enum(["ai_rejected", "reclamations"])
+          .enum(["ai_rejected", "extra_check", "reclamations"])
           .optional()
           .describe(
-            "Only the leads of one werkbak queue. ai_rejected leaves out spam and out-of-category leads unless includeSpam or includeOutOfCategory is true.",
+            "Only the leads of one werkbak queue. extra_check holds the open leads the AI was not sure about or that may be a duplicate. ai_rejected leaves out spam and out-of-category leads unless includeSpam or includeOutOfCategory is true.",
           ),
         includeSpam: z.boolean().optional().describe("With workbenchQueue ai_rejected: also spam-like leads."),
         includeOutOfCategory: z
@@ -402,7 +402,7 @@ export function registerCrmTools(server: McpServer, client: ZentriaClient): void
   registerApiTool(server, client, {
     name: "get-crm-workbench",
     description:
-      "The werkbak of the team: three queues (leads rejected by AI or the system, reclamations, open callbacks; up to 100 each) with counts and the number of open AI rule proposals (GET /api/public/crm/workbench). Act on leads with approve-crm-lead, reject-crm-lead, confirm-crm-lead-rejection and dismiss-crm-lead-reclamation. Needs the view-workbench permission. Scope: crm:read.",
+      "The werkbak of the team: four queues (aiRejected: leads rejected by AI or the system, extraCheck: open leads the AI was not sure about or that may be a duplicate, with the reason in extraCheckReason, reclamations, open callbacks; up to 100 each) with counts and the number of open AI rule proposals (GET /api/public/crm/workbench). Act on leads with approve-crm-lead, reject-crm-lead, confirm-crm-lead-rejection and dismiss-crm-lead-reclamation. Needs the view-workbench permission. Scope: crm:read.",
     path: "/api/public/crm/workbench",
     input: {
       includeSpam: z.boolean().optional().describe("Also show rejected leads that look like spam."),
