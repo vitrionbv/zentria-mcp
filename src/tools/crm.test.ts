@@ -45,3 +45,18 @@ describe("list-crm-leads", () => {
     expect(calls[0]).toMatchObject({ path: "/api/public/crm/leads", query: { workbenchQueue: "extra_check" } });
   });
 });
+
+describe("decide-crm-lead-value-check", () => {
+  it("settles exactly the proposal that was read and only confirms the next invoice when asked", async () => {
+    const { calls, tools } = setup();
+    const tool = tools.get("decide-crm-lead-value-check")!;
+
+    await tool.run(tool.schema.parse({ id: 12, decision: "keep", valueCheckId: 7 }));
+    await tool.run(tool.schema.parse({ id: 12, decision: "accept", valueCheckId: 8, settleOnNextInvoice: true }));
+
+    expect(calls[0]).toMatchObject({ method: "POST", path: "/api/public/crm/leads/12/value-check" });
+    expect(calls[0].body).toEqual({ decision: "keep", valueCheckId: 7 });
+    expect(calls[1].body).toEqual({ decision: "accept", valueCheckId: 8, settleOnNextInvoice: true });
+    expect(() => tool.schema.parse({ id: 12, decision: "accept" })).toThrow();
+  });
+});
