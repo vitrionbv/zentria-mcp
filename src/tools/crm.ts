@@ -15,7 +15,7 @@ export function registerCrmTools(server: McpServer, client: ZentriaClient): void
     "list-crm-leads",
     {
       description:
-        "List CRM leads of the team, newest first (GET /api/public/crm/leads). Each lead has its contact details, customer and campaign, source (elementor, voys, tentelecom or mail), review status, lead value (leadValueCents in euro cents plus category key and label, null until classified), billing period and invoice (isInvoiced, invoiceId, invoiceNumber, invoiceStatus, invoicedAmountCents). Use list-crm-lead-value-categories for the category tariffs. origin holds the page the form was on and the UTM tags (null when unknown or when the seo-results module is off); it is the form page, not always the landing page. The werkbak queues are filters here: needsExtraCheck, workbenchQueue, rejectedByType and rejectionConfirmed. extraCheckReason says why an open lead waits for a person (the AI was not sure), and rejectionBasis holds the call, mail or form an automatic rejection is based on (submissionId, source, direction, callAnswered, callDurationSeconds, receivedAt). Scope: crm:read.",
+        "List CRM leads of the team, newest first (GET /api/public/crm/leads). Each lead has its contact details, customer and campaign, source (elementor, voys, tentelecom or mail), review status, lead value (leadValueCents in euro cents plus category key and label, null until classified), billing period and invoice (isInvoiced, invoiceId, invoiceNumber, invoiceStatus, invoicedAmountCents). Use list-crm-lead-value-categories for the category tariffs. origin holds the page the form was on and the UTM tags (null when unknown or when the seo-results module is off); it is the form page, not always the landing page. The werkbak queues are filters here: needsExtraCheck, workbenchQueue, rejectedByType and rejectionConfirmed. extraCheckReason says why an open lead waits for a person (the AI was not sure), and rejectionBasis holds the call, mail or form an automatic rejection is based on (submissionId, source, direction, callAnswered, callDurationSeconds, receivedAt). valueCheck holds a price that waits for a person after a call that followed a missed call: the reason, the current and the proposed category and cents, and settlementCents, the difference that accepting puts on the next invoice when the current one already went out. Scope: crm:read.",
       annotations: { readOnlyHint: true },
       inputSchema: z.object({
         ...paginationSchema,
@@ -59,10 +59,10 @@ export function registerCrmTools(server: McpServer, client: ZentriaClient): void
             "true for leads a person must check: open leads the AI was not sure about or that may be a duplicate, and leads rejected by AI or the system, not yet confirmed, with a lead value category, a possible duplicate, or a request that fits no category of the campaign package. false for all other leads.",
           ),
         workbenchQueue: z
-          .enum(["ai_rejected", "extra_check", "reclamations"])
+          .enum(["ai_rejected", "extra_check", "value_check", "reclamations"])
           .optional()
           .describe(
-            "Only the leads of one werkbak queue. extra_check holds the open leads the AI was not sure about or that may be a duplicate. ai_rejected leaves out spam and out-of-category leads unless includeSpam or includeOutOfCategory is true.",
+            "Only the leads of one werkbak queue. extra_check holds the open leads the AI was not sure about or that may be a duplicate. value_check holds the approved leads that began as a missed call and whose price a person has to check, with the proposal in valueCheck. ai_rejected leaves out spam and out-of-category leads unless includeSpam or includeOutOfCategory is true.",
           ),
         includeSpam: z.boolean().optional().describe("With workbenchQueue ai_rejected: also spam-like leads."),
         includeOutOfCategory: z
@@ -252,6 +252,35 @@ export function registerCrmTools(server: McpServer, client: ZentriaClient): void
   });
 
   registerApiTool(server, client, {
+    name: "decide-crm-lead-value-check",
+    description:
+      "Settle the price of a CRM lead that waits for a person, see valueCheck of the lead (POST /api/public/crm/leads/{id}/value-check). accept takes over the proposed category and price, keep leaves the price as it is. accept also needs proposedCents, and settlementCents when the invoice already went out, both exactly as valueCheck shows them. settlementCents goes on the next invoice of the customer: tell the user the amount and ask first. When an amount changed in the meantime nothing happens and the answer is 422: read the lead again and ask the user again. For another category use set-crm-lead-value, to reject the lead reject-crm-lead. Needs the Manage lead values right, and Manage invoices on an invoice that already went out. Scope: crm-values:write.",
+    method: "POST",
+    path: "/api/public/crm/leads/{id}/value-check",
+    input: {
+      id: z.number().int().positive().describe("CRM lead id."),
+      decision: z.enum(["accept", "keep"]).describe("accept the proposal, or keep the current price."),
+      valueCheckId: z
+        .number()
+        .int()
+        .positive()
+        .describe("valueCheck.id of the lead, so a newer proposal is never settled by accident."),
+      proposedCents: z
+        .number()
+        .int()
+        .optional()
+        .describe("valueCheck.proposedCents the user agreed to. Required to accept."),
+      settlementCents: z
+        .number()
+        .int()
+        .optional()
+        .describe(
+          "valueCheck.settlementCents the user agreed to: what goes on the next invoice, negative for a credit. Leave it out when it is null.",
+        ),
+    },
+  });
+
+  registerApiTool(server, client, {
     name: "delete-crm-lead",
     description: "Delete a CRM lead (DELETE /api/public/crm/leads/{id}). Scope: crm:delete.",
     method: "DELETE",
@@ -265,6 +294,18 @@ export function registerCrmTools(server: McpServer, client: ZentriaClient): void
     description:
       "List the review history of a CRM lead, newest first: status changes with actor, user, reason and preset (GET /api/public/crm/leads/{leadId}/review-events). Scope: crm:read.",
     path: "/api/public/crm/leads/{leadId}/review-events",
+    input: {
+      leadId: z.number().int().positive().describe("CRM lead id."),
+      page: z.number().int().min(1).optional().describe("Page number (default 1)."),
+      itemsPerPage: z.number().int().min(1).max(100).optional().describe("Items per page (default 25, max 100)."),
+    },
+  });
+
+  registerApiTool(server, client, {
+    name: "list-crm-lead-value-changes",
+    description:
+      "List the price history of a CRM lead, newest first: from which category and amount in euro cents to which, by the AI or a person, why, and the call it is based on (GET /api/public/crm/leads/{leadId}/value-changes). status is applied, unchanged (looked at, nothing changed), open (waits for a person), accepted, kept, replaced or closed. Scope: crm:read.",
+    path: "/api/public/crm/leads/{leadId}/value-changes",
     input: {
       leadId: z.number().int().positive().describe("CRM lead id."),
       page: z.number().int().min(1).optional().describe("Page number (default 1)."),
@@ -402,7 +443,7 @@ export function registerCrmTools(server: McpServer, client: ZentriaClient): void
   registerApiTool(server, client, {
     name: "get-crm-workbench",
     description:
-      "The werkbak of the team: four queues (aiRejected: leads rejected by AI or the system, extraCheck: open leads the AI was not sure about or that may be a duplicate, with the reason in extraCheckReason, reclamations, open callbacks; up to 100 each) with counts and the number of open AI rule proposals (GET /api/public/crm/workbench). Act on leads with approve-crm-lead, reject-crm-lead, confirm-crm-lead-rejection and dismiss-crm-lead-reclamation. Needs the view-workbench permission. Scope: crm:read.",
+      "The werkbak of the team: five queues (aiRejected: leads rejected by AI or the system, extraCheck: open leads the AI was not sure about or that may be a duplicate, with the reason in extraCheckReason, valueChecks: approved leads that began as a missed call and whose price a person has to check, with the proposal in valueCheck, reclamations, open callbacks; up to 100 each) with counts and the number of open AI rule proposals (GET /api/public/crm/workbench). Act on leads with approve-crm-lead, reject-crm-lead, confirm-crm-lead-rejection, dismiss-crm-lead-reclamation and decide-crm-lead-value-check. Needs the view-workbench permission. Scope: crm:read.",
     path: "/api/public/crm/workbench",
     input: {
       includeSpam: z.boolean().optional().describe("Also show rejected leads that look like spam."),
