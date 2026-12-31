@@ -254,7 +254,7 @@ export function registerCrmTools(server: McpServer, client: ZentriaClient): void
   registerApiTool(server, client, {
     name: "decide-crm-lead-value-check",
     description:
-      "Settle the price of a CRM lead that waits for a person, see valueCheck of the lead (POST /api/public/crm/leads/{id}/value-check). accept takes over the proposed category and price, keep leaves the price as it is. When the invoice already went out and settlementCents is not 0, accept also needs settleOnNextInvoice: true, because that difference goes on the next invoice of the customer: tell the user the amount and ask first. For another category use set-crm-lead-value, to reject the lead reject-crm-lead. Needs the Manage lead values right, and Manage invoices on an invoice that already went out. Scope: crm-values:write.",
+      "Settle the price of a CRM lead that waits for a person, see valueCheck of the lead (POST /api/public/crm/leads/{id}/value-check). accept takes over the proposed category and price, keep leaves the price as it is. accept also needs proposedCents, and settlementCents when the invoice already went out, both exactly as valueCheck shows them. settlementCents goes on the next invoice of the customer: tell the user the amount and ask first. When an amount changed in the meantime nothing happens and the answer is 422: read the lead again and ask the user again. For another category use set-crm-lead-value, to reject the lead reject-crm-lead. Needs the Manage lead values right, and Manage invoices on an invoice that already went out. Scope: crm-values:write.",
     method: "POST",
     path: "/api/public/crm/leads/{id}/value-check",
     input: {
@@ -265,10 +265,18 @@ export function registerCrmTools(server: McpServer, client: ZentriaClient): void
         .int()
         .positive()
         .describe("valueCheck.id of the lead, so a newer proposal is never settled by accident."),
-      settleOnNextInvoice: z
-        .boolean()
+      proposedCents: z
+        .number()
+        .int()
         .optional()
-        .describe("true to confirm that the difference goes on the next invoice. Only for a sent invoice."),
+        .describe("valueCheck.proposedCents the user agreed to. Required to accept."),
+      settlementCents: z
+        .number()
+        .int()
+        .optional()
+        .describe(
+          "valueCheck.settlementCents the user agreed to: what goes on the next invoice, negative for a credit. Leave it out when it is null.",
+        ),
     },
   });
 

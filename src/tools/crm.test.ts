@@ -47,16 +47,16 @@ describe("list-crm-leads", () => {
 });
 
 describe("decide-crm-lead-value-check", () => {
-  it("settles exactly the proposal that was read and only confirms the next invoice when asked", async () => {
+  it("settles exactly the proposal and the amounts that were read", async () => {
     const { calls, tools } = setup();
     const tool = tools.get("decide-crm-lead-value-check")!;
 
     await tool.run(tool.schema.parse({ id: 12, decision: "keep", valueCheckId: 7 }));
-    await tool.run(tool.schema.parse({ id: 12, decision: "accept", valueCheckId: 8, settleOnNextInvoice: true }));
+    await tool.run(tool.schema.parse({ id: 12, decision: "accept", valueCheckId: 8, proposedCents: 4700, settlementCents: -5000 }));
 
     expect(calls[0]).toMatchObject({ method: "POST", path: "/api/public/crm/leads/12/value-check" });
     expect(calls[0].body).toEqual({ decision: "keep", valueCheckId: 7 });
-    expect(calls[1].body).toEqual({ decision: "accept", valueCheckId: 8, settleOnNextInvoice: true });
+    expect(calls[1].body).toEqual({ decision: "accept", valueCheckId: 8, proposedCents: 4700, settlementCents: -5000 });
     expect(() => tool.schema.parse({ id: 12, decision: "accept" })).toThrow();
   });
 });
