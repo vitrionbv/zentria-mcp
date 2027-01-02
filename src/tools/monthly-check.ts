@@ -71,7 +71,7 @@ export function registerMonthlyCheckTools(server: McpServer, client: ZentriaClie
   registerApiTool(server, client, {
     name: "override-business-profile-monthly-check",
     description:
-      "Set the status of a listing for the month by hand, with a reason, for example green because the customer stopped posting on purpose (PUT /api/public/business-profiles/monthly-checks/{id}/override). status null removes the override. It does not change the Pipedrive task. Confirm with the user first. Answers the check. Scope: business-profiles-admin:write.",
+      "Set the status of a listing for the month by hand, with a reason, for example green because the customer stopped posting on purpose (PUT /api/public/business-profiles/monthly-checks/{id}/override). status null removes the override. Green before the task of the month is made means no task; a task already in Pipedrive does not change. Confirm with the user first. Answers the check. Scope: business-profiles-admin:write.",
     method: "PUT",
     path: "/api/public/business-profiles/monthly-checks/{id}/override",
     input: {
@@ -116,7 +116,7 @@ export function registerMonthlyCheckTools(server: McpServer, client: ZentriaClie
       locationId: z.number().int().positive().optional().describe("Only this location."),
       active: z.boolean().optional().describe("true: only exceptions that count today."),
       page: z.number().int().min(1).optional().describe("Page number (default 1)."),
-      itemsPerPage: z.number().int().min(1).max(100).optional().describe("Items per page (default 50, max 100)."),
+      itemsPerPage: z.number().int().min(1).max(100).optional().describe("Items per page (default 25, max 100)."),
     },
   });
 
