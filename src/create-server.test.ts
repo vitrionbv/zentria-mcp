@@ -126,6 +126,15 @@ const EXPECTED_TOOLS = [
   "set-business-profile-grid",
   "list-business-profile-service-pushes",
   "get-sales-attribution-report",
+  "list-business-profile-monthly-checks",
+  "get-business-profile-monthly-check",
+  "get-business-profile-monthly-check-summary",
+  "override-business-profile-monthly-check",
+  "get-business-profile-check-handbook",
+  "propose-business-profile-check-handbook-change",
+  "list-business-profile-check-exceptions",
+  "create-business-profile-check-exception",
+  "withdraw-business-profile-check-exception",
 ];
 
 import { scopesNamedIn } from "./create-server.js";
@@ -180,6 +189,10 @@ describe("scope aware tools", () => {
     expect(admin).toContain("start-business-profile-grid-run");
     expect(reader).not.toContain("set-business-profile-grid");
     expect(admin).toContain("set-business-profile-grid");
+    expect(reader).toContain("list-business-profile-monthly-checks");
+    expect(reader).not.toContain("propose-business-profile-check-handbook-change");
+    expect(admin).toContain("propose-business-profile-check-handbook-change");
+    expect(admin).toContain("create-business-profile-check-exception");
   });
 
   it("registers every tool when the token lists no scopes", () => {

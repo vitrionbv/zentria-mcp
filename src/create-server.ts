@@ -28,6 +28,7 @@ import { registerSalesOrganizationTools } from "./tools/sales-organizations.js";
 import { registerSalesQuoteTools } from "./tools/sales-quotes.js";
 import { registerSalesPeopleTools } from "./tools/sales-people.js";
 import { registerSalesPipelineTools } from "./tools/sales-pipelines.js";
+import { registerMonthlyCheckTools } from "./tools/monthly-check.js";
 import { registerStatusTools } from "./tools/status.js";
 import { registerStlTools } from "./tools/stl.js";
 import { registerTeamAdminTools } from "./tools/team-admin.js";
@@ -121,6 +122,7 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
   registerInvoiceTools(server, client);
   registerMailTools(server, client);
   registerStatusTools(server, client);
+  registerMonthlyCheckTools(server, client);
   registerSalesAdminTools(server, client);
   registerBusinessProfileAdminTools(server, client);
   registerTeamAdminTools(server, client);

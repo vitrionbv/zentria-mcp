@@ -100,7 +100,7 @@ export function registerStatusTools(server: McpServer, client: ZentriaClient): v
   registerApiTool(server, client, {
     name: "list-business-profile-grid-runs",
     description:
-      "List grid measurements of the team, newest first, without points (GET /api/public/business-profiles/grid-runs). Each run is one keyword on one location with source (search or maps), depth, status (queued, running, done, partial, failed), gridScore, avgRank, top3Pct, top10Pct, foundPct, costUsd and times. Filter on location, campaign, customer, keyword, source or status. Scope: business-profiles:read.",
+      "List grid measurements of the team, newest first, without points (GET /api/public/business-profiles/grid-runs). Each run is one keyword on one location with source (search or maps), depth, status (queued, running, done, partial, failed), gridScore, avgRank, top3Pct, top10Pct, foundPct, costUsd and times, and previous: the run before it of the same keyword and source to compare with (null when there is none or the grid settings changed since, so the comparison starts over; runs only compare with the same source and depth). Filter on location, campaign, customer, keyword, source or status. Scope: business-profiles:read.",
     path: "/api/public/business-profiles/grid-runs",
     input: {
       locationId: z.number().int().positive().optional(),
@@ -116,7 +116,7 @@ export function registerStatusTools(server: McpServer, client: ZentriaClient): v
   registerApiTool(server, client, {
     name: "get-business-profile-grid-run",
     description:
-      "One grid measurement with every point (GET /api/public/business-profiles/grid-runs/{id}): row, col, lat, lng, rank (null = not in the results: the depth of the run (15 by default) for source search, top 100 for maps; rank 1-3 on search is the local block), previousRank at the same point in the previous run of the same source, and the top 3 results there (competitors). Also the previous run's summary. Use it to say where on the map the listing ranks well or badly. Scope: business-profiles:read.",
+      "One grid measurement with every point (GET /api/public/business-profiles/grid-runs/{id}): row, col, lat, lng, rank (null = not in the results: the depth of the run (15 by default) for source search, top 100 for maps; rank 1-3 on search is the local block), previousRank at the same point in the previous run of the same source (null after a change of the grid settings: size, radius, centre, zoom or device; only the same source and depth compare), and the top 3 results there (competitors). Also the previous run's summary. Use it to say where on the map the listing ranks well or badly. Scope: business-profiles:read.",
     path: "/api/public/business-profiles/grid-runs/{id}",
     input: { id: z.number().int().positive().describe("Grid run id.") },
   });
@@ -124,7 +124,7 @@ export function registerStatusTools(server: McpServer, client: ZentriaClient): v
   registerApiTool(server, client, {
     name: "start-business-profile-grid-run",
     description:
-      "Start a grid measurement of a location now, one run per keyword of its grid (POST /api/public/business-profiles/locations/{locationId}/grid/run). Costs money: every point is a paid DataForSEO search within the team's monthly budget. source search (default, Google Search on mobile, top 15) costs twice as much as maps (Google Maps, top 100), because DataForSEO bills Search per 10 places rounded up; search with depth 10 costs the same as maps. The prices below are for maps or search depth 10. mode live (default, \"Snel\") is done in about 20 seconds at about $0.002 per point (7x7 with 3 keywords is about $0.29); mode standard (\"Goedkoop\") goes through the DataForSEO queue at about $0.0006 per point (about $0.09) and takes a few minutes. estimates of get-business-profile-grid give the exact cost of every choice. Confirm the cost, source and mode with the user first. Refused (422) when the location has no grid, the team has no DataForSEO login, a run is still open or the budget would be exceeded. Poll get-business-profile-grid-run for the result. Scope: business-profiles-admin:write.",
+      "Start a grid measurement of a location now, one run per keyword of its grid (POST /api/public/business-profiles/locations/{locationId}/grid/run). Costs money: every point is a paid DataForSEO search within the team's monthly budget. source search (default, Google Search on mobile, top 15) costs twice as much as maps (Google Maps, top 100), because DataForSEO bills Search per 10 places rounded up; search with depth 10 costs the same as maps. The prices below are for maps or search depth 10. mode standard (default, \"Goedkoop\") goes through the DataForSEO queue at about $0.0006 per point (7x7 with 3 keywords is about $0.09) and takes a few minutes; mode live (\"Snel\") is done in about 20 seconds at about $0.002 per point (about $0.29). A run started by hand does not move the next scheduled run, unless that slot is already due or the grid never measured. estimates of get-business-profile-grid give the exact cost of every choice. Confirm the cost, source and mode with the user first. Refused (422) when the location has no grid, the team has no DataForSEO login, a run is still open or the budget would be exceeded. Poll get-business-profile-grid-run for the result. Scope: business-profiles-admin:write.",
     method: "POST",
     path: "/api/public/business-profiles/locations/{locationId}/grid/run",
     input: {
@@ -132,7 +132,7 @@ export function registerStatusTools(server: McpServer, client: ZentriaClient): v
       mode: z
         .enum(["live", "standard"])
         .optional()
-        .describe("live (default): fast, about 20 seconds. standard: about a third of the price, a few minutes."),
+        .describe("standard (default): about a third of the price, a few minutes. live: fast, about 20 seconds."),
       source: z
         .enum(["search", "maps"])
         .optional()
@@ -148,7 +148,7 @@ export function registerStatusTools(server: McpServer, client: ZentriaClient): v
   registerApiTool(server, client, {
     name: "set-business-profile-grid",
     description:
-      "Set the grid of a Business Profile location, the same as saving the Grid tab in Zentria (PUT /api/public/business-profiles/locations/{locationId}/grid). Use it to put the keywords to track (1 to 5) on a listing, for example when moving keywords over from Localo or BriefcaseGMB. Only the sent fields change; keywords replaces the whole list. A location without a grid starts from size 7 (7x7), radiusKm 5, zoom 13, mobile, Google Search, frequency monthly and enabled, centred on the listing (send centerLat and centerLng when the listing has no coordinates). Monthly grids measure on the 1st of every month at 06:00 Amsterdam time. Saving measures nothing, but a new or newly scheduled grid gets its first run within about 15 minutes and every run costs DataForSEO credit. Scheduled runs always use the cheaper DataForSEO standard queue (grid.scheduledMode is \"standard\"); there is no live or fast choice for scheduled runs, so nothing to set for that. estimateScheduledUsd in the answer is what one scheduled run costs (7x7, one keyword, Google Search: about $0.059); estimateUsd (live, about $0.196) and estimateStandardUsd are the prices of a run started by hand with start-business-profile-grid-run, not of the schedule. Confirm with the user before switching on many grids. Answers locationId, grid, estimateScheduledUsd, estimateUsd and estimateStandardUsd. Refused (422) when the location has no Google place id, no centre or no keywords. Refused (422) when a scheduled grid is switched on for a location that is not linked to an active customer. Scope: business-profiles-admin:write.",
+      "Set the grid of a Business Profile location, the same as saving the Grid tab in Zentria (PUT /api/public/business-profiles/locations/{locationId}/grid). Use it to put the keywords to track (1 to 5) on a listing, for example when moving keywords over from Localo or BriefcaseGMB. Only the sent fields change; keywords replaces the whole list. A location without a grid starts from size 7 (7x7), radiusKm 5, zoom 13, mobile, Google Search, frequency weekly and enabled, centred on the listing (send centerLat and centerLng when the listing has no coordinates). Monthly grids measure on the 1st of every month at 06:00 Amsterdam time. Saving measures nothing, but a new or newly scheduled grid gets its first run within about 15 minutes and every run costs DataForSEO credit. Scheduled runs always use the cheaper DataForSEO standard queue (grid.scheduledMode is \"standard\"); there is no live or fast choice for scheduled runs, so nothing to set for that. estimateScheduledUsd in the answer is what one scheduled run costs (7x7, one keyword, Google Search: about $0.059); estimateUsd (live, about $0.196) and estimateStandardUsd are the prices of a run started by hand with start-business-profile-grid-run, not of the schedule. Confirm with the user before switching on many grids. Answers locationId, grid, estimateScheduledUsd, estimateUsd and estimateStandardUsd. Refused (422) when the location has no Google place id, no centre or no keywords. Refused (422) when a scheduled grid is switched on for a location that is not linked to an active customer. Scope: business-profiles-admin:write.",
     method: "PUT",
     path: "/api/public/business-profiles/locations/{locationId}/grid",
     input: {
@@ -161,7 +161,7 @@ export function registerStatusTools(server: McpServer, client: ZentriaClient): v
       centerLng: z.number().min(-180).max(180).optional().describe("Centre longitude; default the listing itself."),
       device: z.enum(["mobile", "desktop"]).optional().describe("Google Maps device (default mobile); Search always measures mobile."),
       source: z.enum(["search", "maps"]).optional().describe("Source of the scheduled runs: search (default for a new grid) or maps."),
-      frequency: z.enum(["weekly", "biweekly", "monthly", "manual"]).optional().describe("How often to measure (default monthly, on the 1st)."),
+      frequency: z.enum(["weekly", "biweekly", "monthly", "manual"]).optional().describe("How often to measure (default weekly for a new grid; monthly measures on the 1st)."),
       enabled: z.boolean().optional().describe("Measure on schedule (default true)."),
     },
     readOnly: false,
